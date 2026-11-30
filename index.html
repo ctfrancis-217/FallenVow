@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-11-30-hit-weight';
+const BUILD='2026-11-30-hit-weight-v2';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -378,10 +378,10 @@ function wPic(id){const k=WEAPONS[id]?id:'sword';if(!WURL[k])paintWeapon(k);retu
 function QW(){return WEAPONS[(P&&P.wep)||'sword']||WEAPONS.sword}
 // On-hit feel from weapon stagger. Light blades stay snappy; heavies freeze longer. Crits bump both. Caps keep the fight from going sluggish.
 function hitWeight(crit){const sg=QW().stag;let hs=Math.min(7,Math.max(2,Math.round(3*sg))),sh=Math.min(10,Math.max(3,Math.round(3.5*sg)));if(crit){hs=Math.min(7,hs+1);sh=Math.min(10,sh+2)}return{hs,sh}}
-// Dark Aegis CD refund on a landed melee hit. Faster weapons cut more. Floor stops Aegis spam.
+// Dark Aegis CD refund on a landed melee hit. Faster weapons cut more. One cut per swing (not per foe). Floor stops Aegis spam.
 const AEGIS_CD_BASE=480,AEGIS_HIT_CUT_CAP=48,AEGIS_HIT_FLOOR=120;
 function aegisHitCut(){return Math.min(AEGIS_HIT_CUT_CAP,Math.round(36*QW().spd))}
-function aegisOnHit(){if(!P||!(P.talCD>0))return;P.talCD=Math.max(AEGIS_HIT_FLOOR,P.talCD-aegisHitCut())}
+function aegisOnHit(){if(!P||!(P.talCD>0)||P.aegisCutBy===P.hitId)return;P.aegisCutBy=P.hitId;P.talCD=Math.max(AEGIS_HIT_FLOOR,P.talCD-aegisHitCut())}
 function wStat(id){const w=WEAPONS[id]||WEAPONS.sword;return `Dmg ${Math.round(w.dmg*100)}% \u00b7 Spd ${Math.round(w.spd*100)}% \u00b7 Reach ${Math.round(w.reach*100)}% \u00b7 Stagger ${Math.round(w.stag*100)}%`}
 function kitHeir(h){if(!h)return h;const sk=Object.keys(SPELLS),wk=Object.keys(WEAPONS);if(!SPELLS[h.spell])h.spell=sk[Math.abs(h.name.length)%sk.length];if(!WEAPONS[h.weapon])h.weapon=wk[Math.abs((h.name.length*7+h.spell.length))%wk.length];return h}
 function offerWeapon(id){if(!P||!WEAPONS[id]||id==(P.wep||'sword')||isModal())return;const n=WEAPONS[id],cur=P.wep||'sword',c=WEAPONS[cur];modal('A weapon lies here',`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="border:3px solid #5a4630;padding:6px"><small style="color:#c8bca0">KEEP</small><br><img src="${wPic(cur)}" width="32" height="32" style="image-rendering:pixelated"><br><b style="color:#ffd24a">${c.n}</b><br><small>${wStat(cur)}</small><br><small>${c.spec}</small></div><div style="border:3px solid #ffd24a;padding:6px"><small style="color:#ffd24a">FOUND</small><br><img src="${wPic(id)}" width="32" height="32" style="image-rendering:pixelated"><br><b style="color:#ffd24a">${n.n}</b><br><small>${wStat(id)}</small><br><small>${n.spec}</small></div></div><br><small>Only for this run. Nothing is kept in the vault.</small>`,[{t:`Wield the ${n.n}`,p:1,f:()=>{P.wep=id;log(`You take up the ${n.n}.`,'#ffd24a');closeModal()}},{t:`Keep the ${c.n}`,f:closeModal}])}
@@ -1334,7 +1334,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
- {id:'hitweight',date:'Nov 30, 2026',t:'Heavier blades hit harder on the eye',d:'On-hit freeze and screen shake now follow each weapon\u2019s stagger: light blades stay snappy, axe and greatswords hang a beat longer, and critical hits bump both. Landing a melee blow also shaves Dark Aegis cooldown \u2014 more for fast weapons \u2014 with a floor so the ward cannot be spammed. Parry stun, damage, the bow, and your saves are unchanged.'},
+ {id:'hitweight',date:'Nov 30, 2026',t:'Heavier blades hit harder on the eye',d:'On-hit freeze and screen shake now follow each weapon\u2019s stagger: light blades stay snappy, axe and greatswords hang a beat longer, and critical hits bump both. Landing a melee swing also shaves Dark Aegis cooldown once \u2014 more for fast weapons \u2014 with a floor so the ward cannot be spammed. Parry stun, damage, the bow, and your saves are unchanged.'},
  {id:'hitboxsync',date:'Nov 24, 2026',t:'Hits land when the blade connects',d:'Melee hits now follow the drawn blade and land in time with the swing, so slow weapons no longer whiff at the tip. Vertical swings aim the blade up or down to match the strike. The purple slash shows only while damage is active. Halberd sweep-then-hook, bow, pogo, damage, and parry stun are unchanged.'},
  {id:'warlordv4',date:'Nov 24, 2026',t:'Warlord sword on one axis',d:'The Warlord’s planted greatsword is redrawn as one straight rigid weapon: pommel, wrapped grip, crossguard, and steel blade share a single axis from pommel to tip, with his clawed hand wrapped on the grip. Idle, telegraph, and hellslash frames keep the same alignment. Size, hitboxes, phases, health, and timings are unchanged.'},
  {id:'warlordv3',date:'Nov 24, 2026',t:'Warlord fits the throne',d:'The Warlord is scaled down so his full wingspan, horns, and planted blade stay inside the throne room and the normal camera. Body and hellslash hitboxes shrink with him. His movement is clamped so the wings never leave the arena. Digitigrade greaves and the steel greatsword (fuller, edge, crossguard, hilt) stay crisp. Phases, health, and timings are unchanged.'},
