@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-11-30-forge-glyphs';
+const BUILD='2026-11-30-forge-glyphs-v2';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -417,10 +417,10 @@ const CUPS=[{id:'hp',n:'Iron Constitution',d:'+1 max Heart',max:5,b:15},{id:'atk
 {id:'rhythm',n:'Hex Rhythm',d:'Spells that have a cooldown recover 10% faster',max:3,b:16},{id:'foot',n:'Sure Footing',d:'You regain control sooner after you are hit',max:2,b:14}];
 const CU=id=>{const c=P?P.ch.id:'bk';return((meta.cu[c]||{})[id])||0},cuCost=(u,lv)=>{if(lv<=0)return 24;let price=64+Math.round((u.b-12)*4);for(let i=1;i<lv;i++)price=Math.round(price*3.15/5)*5;return price};
 // Combat glyphs (RL2-style weight cap). Separate Soul Coin sinks from forge rites — rites/prices unchanged.
-const GLYPH_WCAP=4,GLYPH_SLOT_MAX=3,GLYPH_SLOT_COST=[0,150,280];
-const GLYPHS=[{id:'siphon',n:'Siphon Glyph',d:'Melee hits restore +1 extra mana.',w:1,cost:90,mpHit:1,mark:'&#9670;'},
- {id:'trick',n:'Trick Glyph',d:'A successful pogo restores 3 mana.',w:2,cost:120,mpPogo:3,mark:'&#9672;'},
- {id:'haste',n:'Haste Glyph',d:'+7% move speed.',w:2,cost:150,spd:1.07,mark:'&#9651;'}];
+const GLYPH_WCAP=4,GLYPH_SLOT_MAX=3,GLYPH_SLOT_COST=[0,600,1800];
+const GLYPHS=[{id:'siphon',n:'Siphon Glyph',d:'Melee hits restore +1 extra mana.',w:1,cost:300,mpHit:1,mark:'&#9670;'},
+ {id:'trick',n:'Trick Glyph',d:'A successful pogo restores 3 mana.',w:2,cost:900,mpPogo:3,mark:'&#9672;'},
+ {id:'haste',n:'Haste Glyph',d:'+7% move speed.',w:2,cost:1300,spd:1.07,mark:'&#9651;'}];
 function glyphDef(id){return GLYPHS.find(g=>g.id===id)}
 function normGlyphs(){meta.glyphs=meta.glyphs&&typeof meta.glyphs==='object'?meta.glyphs:{};meta.glyphSlots=Math.min(GLYPH_SLOT_MAX,Math.max(1,Math.floor(+meta.glyphSlots||1)));
  const ok=id=>!!(glyphDef(id)&&meta.glyphs[id]);meta.glyphEq=(Array.isArray(meta.glyphEq)?meta.glyphEq:[]).filter(ok);const uniq=[];for(const id of meta.glyphEq)if(!uniq.includes(id))uniq.push(id);meta.glyphEq=uniq.slice(0,meta.glyphSlots);while(glyphWeight()>GLYPH_WCAP)meta.glyphEq.pop()}
@@ -1406,7 +1406,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
- {id:'forgeglyphs',date:'Nov 30, 2026',t:'Soul Forge combat glyphs',d:'The Soul Forge now binds dark metallic combat glyphs under a weight cap: Siphon (+1 extra mana on melee hit), Trick (+3 mana on a successful pogo), and Haste (+7% move speed). Unlock glyphs and extra sockets with Soul Coins; equip and unequip freely in town so long as weight and sockets allow. Existing forge rites and prices are unchanged. Old saves load with empty glyph fields.'},
+ {id:'forgeglyphs',date:'Nov 30, 2026',t:'Soul Forge combat glyphs',d:'The Soul Forge now binds dark metallic combat glyphs under a weight cap: Siphon (+1 extra mana on melee hit), Trick (+3 mana on a successful pogo), and Haste (+7% move speed). Unlock glyphs and extra sockets with Soul Coins as a late-game grind (Siphon 300, socket 2 600, Trick 900, Haste 1,300, socket 3 1,800 — 4,900 total); equip and unequip freely in town so long as weight and sockets allow. Existing forge rites and prices are unchanged. Old saves load with empty glyph fields.'},
  {id:'pogo',date:'Nov 30, 2026',t:'Higher pogo, shot kicks, Echo Spurs',d:'Down-slash bounce climbs a touch higher off foes, urns, and shots. Mid-air enemy projectiles are easier to kick for a pogo and are destroyed or deflected cleanly; hazard beams, lasers, and meteors still punish. Echo Spurs, a dark steel run relic, restores your dash on a successful pogo with a short internal cooldown so it cannot loop. Parry stun, boss HP, damage tables, hitboxes, and old saves are unchanged.'},
  {id:'dreadmods',date:'Nov 30, 2026',t:'Dread commanders and clearer ground',d:'Each Dread rolls one or two commander mods \u2014 Bulwark (regenerating block charges), Fury (faster attack cadence), Retribution (a telegraphed dark nova after a hit), or Banner (a void tether that softens hits on nearby allies). Crimson/void silhouettes and a small dark label name the mods. Elite and boss slams, leaps, novas, and dives now pulse a floor ellipse or beam before they land; melee windups still show !. Parry stun, boss HP, damage values, the player kit, and saves are unchanged.'},
  {id:'skillcrits',date:'Nov 30, 2026',t:'Dash-strike and Perfect Release',d:'Finish a dash and swing or release within a few beats for a guaranteed skill crit \u2014 a dark crimson void spark marks the blow. The bow glints dark-gold while the draw passes through the last tenth (release before it caps) for a Perfect Release at x1.2; a real crit still wins if both land, and Executioner\u2019s Ring only boosts real crits. The spear\u2019s third-thrust double jab skill-crits on the second jab. Great Axe and Ultra Greatsword swings started on the ground deal +15% damage. Bonuses never stack past one per hit. Parry, boss HP, base damage, pogo, and saves are unchanged.'},
