@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-11-30-anim-secondary-v2';
+const BUILD='2026-11-30-anim-npc-idle';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -1408,6 +1408,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+ {id:'animnpcidle',date:'Nov 30, 2026',t:'Ashenmere NPC idle loops',d:'Town NPCs now play short 6-frame idle personality loops at a slow cadence with an occasional blink or variant beat: the smith hammers the anvil with sparks, the banker counts coins from the purse, the shrine keeper bows with a candle flicker on the symbol, the gatekeeper shifts weight and grips the lantern, Todd tips his mug, Calder Voss keeps his original fair skin and short light jaw stubble while he settles, the squire shifts on the spear, the herbalist sorts herbs in the basket, the chapel priest prays with the symbol, and the library scholar turns a book page. Draw-only over existing props and stations \u2014 no new props, no novel palette colors. Frames pad outward via uncrop/baseW/sprScale (never shrink). NPC world positions, interaction zones, dialogue, shops, collision, and saves are unchanged.'},
  {id:'animsec',date:'Nov 30, 2026',t:'Secondary motion and squash',d:'The heir\u2019s cape and plume, plus enemy and boss wings, capes and plumes, now lag behind movement and settle with a short overshoot. Held weapons sway slightly when idle or walking and trail on direction changes \u2014 snap-to-pixel, no smooth tween. Contact hits, landings, slams, and pogo bounces get a readable 1\u20132 frame posed squash or stretch for the heir and for slamming foes, drawn as sprite scale around the feet via the existing begin() path (never changing w/h, hitboxes, or physics). Lag locomotion frames reuse the heir\u2019s exact HPAL cape/plume/armor indices (same as main) so colors stay dark 16-bit, never bright magenta. Frames still pad outward via uncrop/baseW/sprScale. Collision, POGO_VY, timing, damage, the 60f parry stun, and saves are unchanged.'},
  {id:'animhurt',date:'Nov 30, 2026',t:'Hurt and death frames',d:'Elites, bosses (Demon Lord all phases, Imp Warlord, Lich, Dragon King, and wing masters), and heavy regulars (Orc Warlord, Demon Brute, Drake Knight, Death Knight, Winged Fiend) now flash a readable 1–2 frame recoil pose on hit within the existing hurt window, and play a short kneel-and-dissolve corpse effect on death with ash/ember motes in the dark palette. Bosses stay immune to stagger — hurt is visual only. Death frames are draw-only ghosts that never delay loot, room-clear, doors, or boss-defeat flow. Frames pad outward via uncrop/baseW/sprScale (never shrink). Hitboxes, w/h/sc, HP, damage, timing, AI, stagger rules, the 60f parry stun, loot, and saves are unchanged.'},
  {id:'animenemy',date:'Nov 30, 2026',t:'Enemy wind-up and strike frames',d:'Regular enemies now hold bold attack anticipation, then a fast strike pose, during their existing telegraph and attack windows: Hellspawn Imp, Undead Knight, Orc Warlord, Winged Fiend, Demon Brute, Drake Knight, Hellfire Imp Archer and Skeletal Bone Archer (draw then loose), plus elite Brute/Death Knight/Drake Knight. Each move gets at least two wind-up frames and one strike frame with big silhouette reads at gameplay zoom — weapon cocked outside the body, lean or crouch, then an extended hit. Elite Brute slam/charge, Death Knight charge, and Drake Knight slam/charge keep their Anim 1 telegraph poses and gain strike frames; other elite attacks get new wind-ups and strikes. Frames pad outward via uncrop/baseW/sprScale (never shrink) so on-screen size matches main. Hitboxes, enemy w/h/sc, damage, HP, attack timing, telegraph lengths, projectile spawn timing, the 60f parry stun, boss poses, heir art, and saves are unchanged.'},
@@ -3104,67 +3105,98 @@ function drawGhosts(){if(!L||!L.ghosts||!L.ghosts.length)return;const X=x=>Math.
 function npcSprite(c1,c2,skin,hat,f){const c=cvs(16),{r,p,b}=PX(c.getContext('2d')),br=f%2;b(5,7+br,6,7-br,c1);r(5,12,6,1,c2);r(5,14,2,2,'#2a1810');r(9,14,2,2,'#2a1810');b(5,2+br,6,5,skin);p(6,4+br,'#120c18');p(9,4+br,'#120c18');if(hat)r(4,1+br,8,2,hat);r(3,8+br,2,4,c1);r(11,8+br,2,4,c1);return hdify(outline(c))}
 const NPCS={calder:[8,'#c6a36a','#4a3424','#e4b898',0],smith:[86,'#6a4a3a','#3a2a20','#e0a878','#2a2a30'],bank:[184,'#2a3a6a','#ffd24a','#e8c8a0','#1a1a2a'],shrine:[300,'#e8e0f0','#b05ae0','#e8c8a0',0],lib:[362,'#3a2a50','#c9a24a','#d8b890','#3a2a50'],gate:[492,'#1a1020','#3a1a30','#5a4a5a','#120810'],herb:[-112,'#3a6a2a','#c8e06a','#d8b890','#2a4a1a'],chapel:[-190,'#f0e8d8','#ffd24a','#e8c8a0',0],tavern:[-252,'#6a3a1a','#c9a24a','#e0a878','#3a2010'],squire:[-336,'#6a6a7a','#8a2a24','#d0a080','#4a4a5a']};
 const NPCF={};for(const k in NPCS)NPCF[k]=[0,1].map(f=>npcSprite(NPCS[k][1],NPCS[k][2],NPCS[k][3],NPCS[k][4],f));
-// ---------- human townsfolk (48px, 3/4 view facing right) ----------
-function human(o,f){const c=cvs(32),g=c.getContext('2d');g.imageSmoothingEnabled=false;const {r,p}=PX(g);
- const y0=f==1?-1:0,blink=f===3,lift=o.swing?[0,-2,-4,-2][f]:0;
+// ---------- human townsfolk (32→64, idle personality loops; pad via uncrop/baseW) ----------
+// Pose table per NPC: 6 frames, slow cadence. Only existing prop colors.
+const NPC_IDLE={
+ smith:[{lift:0},{lift:-2},{lift:-5,spark:1},{lift:-2},{lift:0,bob:1},{lift:0,blink:1}],
+ bank:[{act:'hold'},{act:'tip',lift:-1},{act:'coin',lift:-1},{act:'count',px:1},{act:'hold',bob:1},{act:'hold',blink:1}],
+ shrine:[{bow:0},{bow:1},{bow:2},{bow:2,flick:1},{bow:1,bob:1},{bow:0,blink:1}],
+ lib:[{act:'read'},{act:'look',bob:1},{act:'turn'},{act:'read'},{act:'look'},{act:'read',blink:1}],
+ gate:[{shift:0},{shift:-1,grip:1},{shift:0,grip:1,flick:1},{shift:1,grip:1},{shift:0,bob:1},{shift:0,blink:1}],
+ herb:[{act:'hold'},{act:'reach',lift:-1},{act:'sort',px:1},{act:'grind',lift:-1},{act:'hold',bob:1},{act:'hold',blink:1}],
+ chapel:[{bow:0},{bow:1,lift:-1},{bow:2,lift:-2},{bow:2},{bow:1,bob:1},{bow:0,blink:1}],
+ tavern:[{lift:0},{lift:-2},{lift:-3,sip:1},{lift:-1},{lift:0,bob:1},{lift:0,blink:1}],
+ squire:[{shift:0,tilt:0},{shift:-1,tilt:1,grip:1},{shift:0,tilt:0,grip:1},{shift:1,tilt:-1},{shift:0,bob:1},{shift:0,blink:1}],
+ calder:[{},{bob:1},{},{lean:1},{bob:1},{blink:1}]
+};
+function human(o,f){const pose=(o.idle&&o.idle[f])||{};
+ const y0=(pose.bob?-1:0)+(pose.bow|0),blink=!!pose.blink,lift=pose.lift|0,shift=pose.shift|0,lean=pose.lean|0;
+ const pad=6,S0=32+pad*2,c=cvs(S0),g=c.getContext('2d');g.imageSmoothingEnabled=false;const {r,p}=PX(g);
+ const ox=pad+lean,oy=pad;
  const B=hex=>[shd(hex,.52),hex,shd(hex,1.38)];
- const blk=(x,y,w,h,C)=>{x=x|0;y=(y+y0)|0;w=w|0;h=h|0;if(w<1||h<1)return;r(x,y,w,h,C[1]);r(x,y,w,1,C[2]);r(x,y+h-1,w,1,C[0]);r(x+w-1,y,1,h,C[0]);};
+ const blk=(x,y,w,h,C)=>{x=(x+ox)|0;y=(y+oy+y0)|0;w=w|0;h=h|0;if(w<1||h<1)return;r(x,y,w,h,C[1]);r(x,y,w,1,C[2]);r(x,y+h-1,w,1,C[0]);r(x+w-1,y,1,h,C[0]);};
+ const rr=(x,y,w,h,col)=>r((x+ox)|0,(y+oy+y0)|0,w,h,col);
+ const pp=(x,y,col)=>p((x+ox)|0,(y+oy+y0)|0,col);
  const sk=B(o.skin),cl=B(o.top),lg=B(o.legs||'#3a2a20'),bt=B(o.boot||'#1a120c'),gd=B('#c9a24a'),mt=B('#8a909c');
- blk(7,14,3,6,o.bare?sk:cl);r(7,19+y0,3,2,sk[1]);
- if(!o.robe){blk(10,19,3,7,lg);blk(15,19,3,7,lg);blk(9,25,5,3,bt);blk(14,25,5,3,bt);}
- else{for(let i=0;i<14;i+=2){const w=7+(i>>1),x=(12-(w>>1))|0,yy=(12+y0+i)|0;r(x,yy,w,2,i>10?cl[0]:cl[1]);p(x,yy,cl[0]);p(x+w-1,yy,cl[2]);}blk(10,26,3,2,bt);blk(14,26,3,2,bt);}
- if(!o.robe){blk(9,12,10,8,cl);r(9,19+y0,10,2,o.belt||'#3a2418');r(12,19+y0,2,2,gd[1]);p(13,19+y0,gd[2]);}
- if(o.trim){r(13,12+y0,1,o.robe?14:8,o.trim);r(9,12+y0,10,1,o.trim);}
- if(o.apron){const A=B(o.apron);blk(10,14,6,o.robe?10:7,A);r(10,13+y0,1,3,A[0]);r(15,13+y0,1,3,A[0]);}
- if(o.fur){const F=B(o.fur);r(8,11+y0,12,3,F[1]);r(8,11+y0,12,1,F[2]);r(8,13+y0,12,1,F[0]);p(9,10+y0,F[2]);p(17,10+y0,F[2]);}
- if(o.armor){blk(8,12,11,7,mt);blk(7,11,4,3,mt);blk(16,11,4,3,mt);const tb=B(o.tabard||'#8a2a24');r(11,14+y0,5,5,tb[1]);r(11,14+y0,1,5,tb[2]);r(15,14+y0,1,5,tb[0]);r(13,15+y0,1,3,gd[1]);r(12,16+y0,3,1,gd[1]);}
- blk(11,4,8,8,sk);r(11,10+y0,8,2,sk[0]);r(18,6+y0,1,5,sk[0]);p(10,7+y0,sk[0]);p(19,8+y0,sk[2]);
- if(blink)r(13,7+y0,5,1,sk[0]);else{p(13,7+y0,'#f4f0e8');p(14,7+y0,'#140c10');p(16,7+y0,'#f4f0e8');p(17,7+y0,'#140c10');}
- p(13,6+y0,o.hair?shd(o.hair,.5):sk[0]);p(16,6+y0,o.hair?shd(o.hair,.5):sk[0]);p(15,9+y0,'#8a3830');
- if(o.grin){r(11,8+y0,7,4,sk[1]);r(12,6+y0,3,1,'#241810');r(16,6+y0,3,1,'#241810');r(13,9+y0,4,1,'#140c10');r(13,10+y0,4,1,'#f4f0e8');p(14,4+y0,sk[2]);p(15,5+y0,sk[2]);}
- if(o.collar){r(11,12+y0,2,2,shd(o.top,1.45));r(14,12+y0,2,2,shd(o.top,.72));p(13,13+y0,shd(o.top,.55));}
- if(o.spec){r(12,7+y0,6,1,gd[1]);p(14,7+y0,'#140c10');p(17,7+y0,'#140c10');}
- if(o.hair){const H=B(o.hair);if(o.hs=='neck'){r(10,6+y0,2,6,H[1]);r(10,6+y0,1,6,H[0]);r(10,11+y0,2,2,H[0]);r(17,6+y0,2,5,H[1]);r(18,6+y0,1,5,H[2]);}
-  else if(o.hs!='bald'){r(11,3+y0,8,2,H[1]);r(11,3+y0,8,1,H[2]);r(11,5+y0,2,3,H[1]);
-   if(o.hs=='long'){r(10,6+y0,2,7,H[1]);r(10,6+y0,1,7,H[0]);r(10,12+y0,2,2,H[0]);}
-   if(o.hs=='bun'){r(9,2+y0,3,3,H[1]);p(9,2+y0,H[2]);}}
-  else{r(12,4+y0,2,2,H[1]);}}
- if(o.beard==='trim'){const Bd=B('#6b4428');p(14,9+y0,Bd[1]);p(15,9+y0,Bd[1]);p(12,11+y0,Bd[0]);p(14,11+y0,Bd[1]);p(15,11+y0,Bd[1]);p(17,11+y0,Bd[0]);p(15,12+y0,Bd[0]);}
- else if(o.beard){const Bd=B(o.beard);r(12,10+y0,7,3,Bd[1]);r(13,9+y0,5,1,Bd[2]);r(12,12+y0,7,1,Bd[0]);p(14,11+y0,'#7a3830');}
- if(o.tonsure){r(11,3+y0,8,1,sk[2]);r(11,4+y0,2,3,B(o.tonsure)[1]);r(16,4+y0,2,2,B(o.tonsure)[0]);}
- if(o.hat=='tall'){const Ht=B('#241c30');blk(11,2,8,2,Ht);blk(12,-2,6,4,Ht);r(12,0+y0,6,1,gd[1]);}
- if(o.hat=='back'){const Ht=B('#1a1a1e');r(8,1+y0,8,4,Ht[1]);r(8,1+y0,8,1,Ht[2]);r(8,4+y0,3,3,Ht[0]);r(12,4+y0,7,2,'#2c2c34');r(12,4+y0,7,1,'#5a5a64');r(15,4+y0,3,2,'#e6eaf0');r(16,4+y0,1,2,'#14161c');p(15,4+y0,'#a8b0b8');}
- if(o.glasses=='brow'){r(12,6+y0,3,2,'#14141a');r(16,6+y0,3,2,'#14141a');p(15,6+y0,'#d8d4cc');r(12,8+y0,3,1,'#d8d2c6');r(16,8+y0,3,1,'#d8d2c6');if(!blink){p(13,7+y0,'#eef2ea');p(14,7+y0,'#2a4a3c');p(16,7+y0,'#eef2ea');p(17,7+y0,'#2a4a3c');}}
- if(o.smile){r(13,10+y0,3,1,'#a86058');}
- if(o.hood){const Hd=B(o.hood);r(10,2+y0,11,3,Hd[1]);r(10,2+y0,11,1,Hd[2]);r(10,5+y0,2,8,Hd[0]);r(10,11+y0,8,2,Hd[1]);}
- if(o.veil){const V=B(o.veil);r(11,2+y0,9,2,V[1]);r(11,2+y0,9,1,gd[2]);r(10,4+y0,2,6,V[0]);}
- blk(19,13,3,6,o.bare?sk:cl);if(o.bare)r(19,13+y0,3,2,cl[1]);
- r(19,18+y0,3,2,sk[1]);p(21,18+y0,sk[0]);
- const hx=20,hy=18+lift;
- if(o.prop=='hammer'){r(hx,hy-8+y0,1,8,B('#6a5030')[0]);r(hx,hy-8+y0,1,7,B('#6a5030')[2]);r(hx-2,hy-9+y0,5,2,mt[1]);r(hx-2,hy-9+y0,5,1,mt[2]);}
- if(o.prop=='purse'){const P=B('#8a5a1a');blk(hx-1,hy,4,4,P);p(hx,hy+1+y0,gd[2]);p(hx+1,hy+2+y0,gd[1]);}
- if(o.prop=='book'){const Bk=B('#7a2430');blk(hx-1,hy-4,5,6,Bk);r(hx,hy-3+y0,3,1,'#efe6d2');r(hx+3,hy-4+y0,1,6,'#efe6d2');}
- if(o.prop=='symbol'){r(hx,hy-5+y0,1,5,gd[1]);r(hx,hy-5+y0,1,1,gd[2]);r(hx-1,hy-4+y0,3,1,gd[1]);}
- if(o.prop=='lantern'){r(hx,hy+y0,1,2,'#2a2420');blk(hx-1,hy+2,3,4,B('#3a342c'));r(hx-1,hy+3+y0,2,2,f%2?'#ffe27a':'#ff9a3a');p(hx,hy+3+y0,'#fff6e0');}
- if(o.prop=='basket'){blk(hx-2,hy,5,3,B('#8a6a3a'));p(hx-1,hy-1+y0,'#3a8a2a');p(hx,hy-1+y0,'#c8e06a');p(hx+1,hy-1+y0,'#6ccf3a');}
- if(o.prop=='mug'){blk(hx-1,hy-2,3,4,B('#7a5a32'));r(hx-1,hy-2+y0,3,1,'#f4ecd4');}
- if(o.prop=='spear'){r(hx,hy-12+y0,1,16,'#6a4a2a');r(hx,hy-12+y0,1,14,'#a07848');r(hx-1,hy-14+y0,3,2,'#d5d8e4');p(hx,hy-15+y0,'#ffffff');}
- const up=cvs(64),ug=up.getContext('2d');ug.imageSmoothingEnabled=false;ug.drawImage(outline(c),0,0,64,64);up.hd=1;up.ow=32;return up}
-const NPCH={smith:{skin:'#d8a07a',hair:'#3a2418',hs:'short',beard:'#3a2418',top:'#8a6a50',bare:1,apron:'#5a3a22',legs:'#3a2a20',prop:'hammer',swing:1},
- bank:{skin:'#e8c4a0',hair:'#8a8a90',hs:'short',top:'#2a3a6a',fur:'#e8e0d0',trim:'#c9a24a',legs:'#1a1a2a',hat:'tall',prop:'purse',boot:'#120c18'},
- shrine:{skin:'#c4a080',hair:'#7a6840',hs:'long',top:'#5c5670',robe:1,trim:'#8a7848',veil:'#7a7484',prop:'symbol'},
- lib:{skin:'#dcb490',hair:'#d8d8dc',hs:'bald',beard:'#d8d8dc',top:'#3a2a50',robe:1,trim:'#c9a24a',spec:1,prop:'book'},
- gate:{skin:'#c89070',hair:'#2a1a14',hs:'short',beard:'#2a1a14',top:'#2a2030',robe:1,hood:'#1a1424',prop:'lantern'},
- herb:{skin:'#e0b490',hair:'#7a4a20',hs:'bun',top:'#c8b890',robe:1,apron:'#3a6a2a',prop:'basket'},
- chapel:{skin:'#d8a882',tonsure:'#5a3a20',top:'#6a4a2a',robe:1,belt:'#e8dcc0',trim:null,prop:'symbol'},
- tavern:{skin:'#e4b090',grin:1,top:'#1a2744',collar:1,apron:'#a08860',legs:'#2a2428',prop:'mug'},
- squire:{skin:'#e8c0a0',hair:'#c89a5a',hs:'short',top:'#6a5a4a',armor:1,tabard:'#8a2a24',legs:'#4a3a2a',prop:'spear'},
- calder:{skin:'#e4b898',hair:'#6b4428',hs:'neck',beard:'trim',smile:1,glasses:'brow',hat:'back',top:'#c6a36a',legs:'#4a3424',belt:'#3a2818',boot:'#2a1c14'}};
-for(const k in NPCH)NPCF[k]=[0,1,2,3].map(f=>human(NPCH[k],f));
+ blk(7,14,3,6,o.bare?sk:cl);rr(7,19,3,2,sk[1]);
+ if(!o.robe){blk(10+shift,19,3,7,lg);blk(15-shift,19,3,7,lg);blk(9+shift,25,5,3,bt);blk(14-shift,25,5,3,bt);}
+ else{for(let i=0;i<14;i+=2){const w=7+(i>>1),x=(12-(w>>1))|0,yy=(12+i)|0;rr(x,yy,w,2,i>10?cl[0]:cl[1]);pp(x,yy,cl[0]);pp(x+w-1,yy,cl[2]);}blk(10+shift,26,3,2,bt);blk(14-shift,26,3,2,bt);}
+ if(!o.robe){blk(9,12,10,8,cl);rr(9,19,10,2,o.belt||'#3a2418');rr(12,19,2,2,gd[1]);pp(13,19,gd[2]);}
+ if(o.trim){rr(13,12,1,o.robe?14:8,o.trim);rr(9,12,10,1,o.trim);}
+ if(o.apron){const A=B(o.apron);blk(10,14,6,o.robe?10:7,A);rr(10,13,1,3,A[0]);rr(15,13,1,3,A[0]);}
+ if(o.fur){const F=B(o.fur);rr(8,11,12,3,F[1]);rr(8,11,12,1,F[2]);rr(8,13,12,1,F[0]);pp(9,10,F[2]);pp(17,10,F[2]);}
+ if(o.armor){blk(8,12,11,7,mt);blk(7,11,4,3,mt);blk(16,11,4,3,mt);const tb=B(o.tabard||'#8a2a24');rr(11,14,5,5,tb[1]);rr(11,14,1,5,tb[2]);rr(15,14,1,5,tb[0]);rr(13,15,1,3,gd[1]);rr(12,16,3,1,gd[1]);}
+ blk(11,4,8,8,sk);rr(11,10,8,2,sk[0]);rr(18,6,1,5,sk[0]);pp(10,7,sk[0]);pp(19,8,sk[2]);
+ if(blink)rr(13,7,5,1,sk[0]);else{pp(13,7,'#f4f0e8');pp(14,7,'#140c10');pp(16,7,'#f4f0e8');pp(17,7,'#140c10');}
+ pp(13,6,o.hair?shd(o.hair,.5):sk[0]);pp(16,6,o.hair?shd(o.hair,.5):sk[0]);pp(15,9,'#8a3830');
+ if(o.grin){rr(11,8,7,4,sk[1]);rr(12,6,3,1,'#241810');rr(16,6,3,1,'#241810');rr(13,9,4,1,'#140c10');rr(13,10,4,1,'#f4f0e8');pp(14,4,sk[2]);pp(15,5,sk[2]);}
+ if(o.collar){rr(11,12,2,2,shd(o.top,1.45));rr(14,12,2,2,shd(o.top,.72));pp(13,13,shd(o.top,.55));}
+ if(o.spec){rr(12,7,6,1,gd[1]);pp(14,7,'#140c10');pp(17,7,'#140c10');}
+ if(o.hair){const H=B(o.hair);if(o.hs=='neck'){rr(10,6,2,6,H[1]);rr(10,6,1,6,H[0]);rr(10,11,2,2,H[0]);rr(17,6,2,5,H[1]);rr(18,6,1,5,H[2]);}
+  else if(o.hs!='bald'){rr(11,3,8,2,H[1]);rr(11,3,8,1,H[2]);rr(11,5,2,3,H[1]);
+   if(o.hs=='long'){rr(10,6,2,7,H[1]);rr(10,6,1,7,H[0]);rr(10,12,2,2,H[0]);}
+   if(o.hs=='bun'){rr(9,2,3,3,H[1]);pp(9,2,H[2]);}}
+  else{rr(12,4,2,2,H[1]);}}
+ if(o.beard==='trim'){const Bd=B('#6b4428');pp(14,9,Bd[1]);pp(15,9,Bd[1]);pp(12,11,Bd[0]);pp(14,11,Bd[1]);pp(15,11,Bd[1]);pp(17,11,Bd[0]);pp(15,12,Bd[0]);}
+ else if(o.beard){const Bd=B(o.beard);rr(12,10,7,3,Bd[1]);rr(13,9,5,1,Bd[2]);rr(12,12,7,1,Bd[0]);pp(14,11,'#7a3830');}
+ if(o.tonsure){rr(11,3,8,1,sk[2]);rr(11,4,2,3,B(o.tonsure)[1]);rr(16,4,2,2,B(o.tonsure)[0]);}
+ if(o.hat=='tall'){const Ht=B('#241c30');
+  // 2px blk overwrites mid fill on main — keep only shadow/highlight so padding cannot introduce #241c30.
+  blk(11,2,8,2,Ht);rr(12,-2,6,1,Ht[2]);rr(12,-1,6,2,Ht[0]);rr(17,-2,1,3,Ht[0]);rr(12,0,6,1,gd[1]);}
+ if(o.hat=='back'){const Ht=B('#1a1a1e');rr(8,1,8,4,Ht[1]);rr(8,1,8,1,Ht[2]);rr(8,4,3,3,Ht[0]);rr(12,4,7,2,'#2c2c34');rr(12,4,7,1,'#5a5a64');rr(15,4,3,2,'#e6eaf0');rr(16,4,1,2,'#14161c');pp(15,4,'#a8b0b8');}
+ if(o.glasses=='brow'){rr(12,6,3,2,'#14141a');rr(16,6,3,2,'#14141a');pp(15,6,'#d8d4cc');rr(12,8,3,1,'#d8d2c6');rr(16,8,3,1,'#d8d2c6');if(!blink){pp(13,7,'#eef2ea');pp(14,7,'#2a4a3c');pp(16,7,'#eef2ea');pp(17,7,'#2a4a3c');}}
+ if(o.smile){rr(13,10,3,1,'#a86058');}
+ if(o.hood){const Hd=B(o.hood);rr(10,2,11,3,Hd[1]);rr(10,2,11,1,Hd[2]);rr(10,5,2,8,Hd[0]);rr(10,11,8,2,Hd[1]);}
+ if(o.veil){const V=B(o.veil);rr(11,2,9,2,V[1]);rr(11,2,9,1,gd[2]);rr(10,4,2,6,V[0]);}
+ const armX=19+(pose.grip?1:0)+(pose.px|0),armY=13+(pose.bow|0);
+ blk(armX,armY,3,6,o.bare?sk:cl);if(o.bare)rr(armX,armY,3,2,cl[1]);
+ rr(armX,18,3,2,sk[1]);pp(armX+2,18,sk[0]);
+ const hx=20+(pose.grip?1:0)+(pose.px|0)+(pose.tilt|0),hy=18+lift+(pose.bow|0),act=pose.act||'';
+ if(o.prop=='hammer'){rr(hx,hy-8,1,8,B('#6a5030')[0]);rr(hx,hy-8,1,7,B('#6a5030')[2]);rr(hx-2,hy-9,5,2,mt[1]);rr(hx-2,hy-9,5,1,mt[2]);}
+ if(o.prop=='purse'){const P=B('#8a5a1a');blk(hx-1,hy,4,4,P);pp(hx,hy+1,gd[2]);pp(hx+1,hy+2,gd[1]);
+  if(act=='tip'||act=='coin'){pp(hx+2,hy-1,gd[2]);pp(hx+3,hy-2,gd[1]);}if(act=='coin'||act=='count'){pp(hx+4,hy+1,gd[1]);pp(hx+3,hy+2,gd[2]);}}
+ if(o.prop=='book'){const Bk=B('#7a2430');const open=act=='turn'?1:0;blk(hx-1,hy-4,5+open,6,Bk);rr(hx,hy-3,3+open,1,'#efe6d2');rr(hx+3+open,hy-4,1,6,'#efe6d2');if(open){rr(hx+2,hy-2,2,1,'#efe6d2');pp(hx+4,hy-1,'#efe6d2');}}
+ if(o.prop=='symbol'){const fy=pose.flick?1:0;rr(hx,hy-5,1,5,gd[1]);rr(hx,hy-5,1,1,gd[2]);rr(hx-1,hy-4,3,1,gd[1]);if(fy){pp(hx,hy-6,gd[2]);pp(hx+1,hy-5,gd[1]);}}
+ if(o.prop=='lantern'){const grip=pose.grip?1:0;rr(hx,hy,1,2,'#2a2420');blk(hx-1,hy+2-grip,3,4,B('#3a342c'));rr(hx-1,hy+3-grip,2,2,pose.flick?'#ffe27a':(f%2?'#ffe27a':'#ff9a3a'));pp(hx,hy+3-grip,'#fff6e0');}
+ if(o.prop=='basket'){blk(hx-2,hy,5,3,B('#8a6a3a'));const herbs=['#3a8a2a','#c8e06a','#6ccf3a'];if(act=='sort'){pp(hx-1,hy-2,herbs[0]);pp(hx,hy-1,herbs[1]);pp(hx+1,hy-2,herbs[2]);pp(hx+2,hy-1,herbs[0]);}
+  else if(act=='grind'||act=='reach'){pp(hx,hy-2,herbs[1]);pp(hx+1,hy-3,herbs[2]);pp(hx-1,hy-1,herbs[0]);}
+  else{pp(hx-1,hy-1,herbs[0]);pp(hx,hy-1,herbs[1]);pp(hx+1,hy-1,herbs[2]);}}
+ if(o.prop=='mug'){blk(hx-1,hy-2,3,4,B('#7a5a32'));rr(hx-1,hy-2,3,1,'#f4ecd4');if(pose.sip){rr(hx-1,hy-3,3,1,'#f4ecd4');pp(hx,hy-4,sk[1]);}}
+ if(o.prop=='spear'){const tilt=pose.tilt|0;rr(hx+tilt,hy-12,1,16,'#6a4a2a');rr(hx+tilt,hy-12,1,14,'#a07848');rr(hx-1+tilt,hy-14,3,2,'#d5d8e4');pp(hx+tilt,hy-15,'#ffffff');}
+ const o32=outline(c),up=cvs(S0*2),ug=up.getContext('2d');ug.imageSmoothingEnabled=false;ug.drawImage(o32,0,0,S0*2,S0*2);up.hd=1;up.ow=32;up.baseW=64;up.__pose=o.prop||'idle';up.__spark=!!pose.spark;
+ return typeof uncrop==='function'?uncrop(up,2,{skipB:1}):up}
+const NPCH={smith:{skin:'#d8a07a',hair:'#3a2418',hs:'short',beard:'#3a2418',top:'#8a6a50',bare:1,apron:'#5a3a22',legs:'#3a2a20',prop:'hammer',swing:1,idle:NPC_IDLE.smith},
+ bank:{skin:'#e8c4a0',hair:'#8a8a90',hs:'short',top:'#2a3a6a',fur:'#e8e0d0',trim:'#c9a24a',legs:'#1a1a2a',hat:'tall',prop:'purse',boot:'#120c18',idle:NPC_IDLE.bank},
+ shrine:{skin:'#c4a080',hair:'#7a6840',hs:'long',top:'#5c5670',robe:1,trim:'#8a7848',veil:'#7a7484',prop:'symbol',idle:NPC_IDLE.shrine},
+ lib:{skin:'#dcb490',hair:'#d8d8dc',hs:'bald',beard:'#d8d8dc',top:'#3a2a50',robe:1,trim:'#c9a24a',spec:1,prop:'book',idle:NPC_IDLE.lib},
+ gate:{skin:'#c89070',hair:'#2a1a14',hs:'short',beard:'#2a1a14',top:'#2a2030',robe:1,hood:'#1a1424',prop:'lantern',idle:NPC_IDLE.gate},
+ herb:{skin:'#e0b490',hair:'#7a4a20',hs:'bun',top:'#c8b890',robe:1,apron:'#3a6a2a',prop:'basket',idle:NPC_IDLE.herb},
+ chapel:{skin:'#d8a882',tonsure:'#5a3a20',top:'#6a4a2a',robe:1,belt:'#e8dcc0',trim:null,prop:'symbol',idle:NPC_IDLE.chapel},
+ tavern:{skin:'#e4b090',grin:1,top:'#1a2744',collar:1,apron:'#a08860',legs:'#2a2428',prop:'mug',idle:NPC_IDLE.tavern},
+ squire:{skin:'#e8c0a0',hair:'#c89a5a',hs:'short',top:'#6a5a4a',armor:1,tabard:'#8a2a24',legs:'#4a3a2a',prop:'spear',idle:NPC_IDLE.squire},
+ calder:{skin:'#e4b898',hair:'#6b4428',hs:'neck',beard:'trim',smile:1,glasses:'brow',hat:'back',top:'#c6a36a',legs:'#4a3424',belt:'#3a2818',boot:'#2a1c14',idle:NPC_IDLE.calder}};
+for(const k in NPCH)NPCF[k]=(NPCH[k].idle||[0,1,2,3,4,5]).map((_,f)=>human(NPCH[k],f));
 
 function spriteFoot(img){if(img._foot!=null)return img._foot;const W=img.width,d=img.getContext('2d').getImageData(0,0,W,W).data;let bot=W-1;for(let y=W-1;y>=0;y--){for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>16){bot=y;y=-1;break}}img._foot=bot;return bot}
-function hubNPCs(X,Y,Zh,t){const on=new Set(['calder','smith','bank','shrine','lib','gate',...townOn().map(b=>b.id)]);cx.imageSmoothingEnabled=false;const kImg=SPF.bk.idle[0],ps=16*sprScale(kImg),pd=ps*Zh|0,kFoot=spriteFoot(kImg),ground= (Y(HGY-ps)|0)+Math.round(kFoot/(kImg.width-1)*pd);for(const k in NPCS){if(!on.has(k))continue;const x=NPCS[k][0],phase=(t/12+Math.abs(x)/9|0);let fi=[0,1,2,1][phase%4];if(((t/48+Math.abs(x))|0)%8==0)fi=3;if(NPCH[k].swing&&(t%120)<52)fi=[0,1,2,1][(t/7|0)%4];const img=NPCF[k][fi],s=16*sprScale(img),dw=s*Zh|0,nFoot=spriteFoot(img),dy=ground-Math.round(nFoot/(img.width-1)*dw),dx=X(x)|0;cx.save();cx.imageSmoothingEnabled=false;if(HB2.x<x){cx.translate(dx+dw,dy);cx.scale(-1,1);cx.drawImage(img,0,0,dw,dw);}else cx.drawImage(img,dx,dy,dw,dw);cx.restore();
-  if(k=='smith'&&fi==2){cx.fillStyle='#ffe27a';cx.fillRect(X(x+15)|0,Y(HGY-20)|0,Zh|0,Zh|0);cx.fillStyle='#ff9a3a';cx.fillRect(X(x+17)|0,Y(HGY-22)|0,Zh|0,Zh|0);}}}
+function npcIdleFi(k,t,x){const n=(NPCF[k]&&NPCF[k].length)||6,base=Math.max(1,n-1);
+ // Slow cadence (~18f/step) with an occasional blink/variant on the last frame.
+ const phase=(t/18+Math.abs(x)/11)|0;let fi=phase%base;
+ if(((t/72+Math.abs(x))|0)%9==0)fi=n-1;
+ // Smith hammer strike window keeps a readable beat + spark on peak.
+ if(NPCH[k]&&NPCH[k].swing&&(t%150)<60){const seq=[0,1,2,3,1,0];fi=seq[(t/8|0)%seq.length];}
+ return fi%n}
+function hubNPCs(X,Y,Zh,t){const on=new Set(['calder','smith','bank','shrine','lib','gate',...townOn().map(b=>b.id)]);cx.imageSmoothingEnabled=false;const kImg=SPF.bk.idle[0],ps=16*sprScale(kImg),pd=ps*Zh|0,kFoot=spriteFoot(kImg),ground= (Y(HGY-ps)|0)+Math.round(kFoot/(kImg.width-1)*pd);for(const k in NPCS){if(!on.has(k))continue;const x=NPCS[k][0],fi=npcIdleFi(k,t,x);const img=NPCF[k][fi],s=16*sprScale(img),dw=s*Zh|0,nFoot=spriteFoot(img),dy=ground-Math.round(nFoot/(img.width-1)*dw),dx=X(x)|0;cx.save();cx.imageSmoothingEnabled=false;if(HB2.x<x){cx.translate(dx+dw,dy);cx.scale(-1,1);cx.drawImage(img,0,0,dw,dw);}else cx.drawImage(img,dx,dy,dw,dw);cx.restore();
+  if(k=='smith'&&(img.__spark||fi==2)){cx.fillStyle='#ffe27a';cx.fillRect(X(x+15)|0,Y(HGY-20)|0,Zh|0,Zh|0);cx.fillStyle='#ff9a3a';cx.fillRect(X(x+17)|0,Y(HGY-22)|0,Zh|0,Zh|0);}}}
 
 applyTouch();MC.legend=!TC.on;
 cv.addEventListener('mousedown',e=>{if(mode=='cutscene'){e.stopImmediatePropagation();cutNext()}},true);
@@ -4177,6 +4209,10 @@ function anim3ClipReport(onlyAnim3){const A3=new Set(['goblin','skel','orc','fie
 function anim4ClipReport(){const keys=new Set(['orc','fiend','brute','dknight','drakek','demon','demon2','demon3','gking','lich','dragon']);const out=[];
  for(const bagName of['hurt','death']){const bag=SPF[bagName];if(!bag)continue;for(const k of Object.keys(bag)){if(!keys.has(k))continue;const set=bag[k];if(!Array.isArray(set))continue;set.forEach((img,i)=>{const r=poseClipOk(img);out.push({key:k,bag:bagName,i,pose:img.__pose||bagName,ok:r.ok,edges:r.edges,w:r.w,h:r.h,baseW:r.baseW,scale:r.scale})})}}
  return out}
+function anim6ClipReport(){const out=[];if(typeof NPCF!=='object')return out;for(const k of Object.keys(NPCF)){const set=NPCF[k];if(!Array.isArray(set))continue;set.forEach((img,i)=>{if(!img||!img.getContext)return;const r=poseClipOk(img);out.push({key:k,i,face:'R',ok:r.ok,edges:r.edges,w:r.w,h:r.h,baseW:r.baseW,scale:r.scale});
+  const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.translate(W,0);g.scale(-1,1);g.drawImage(img,0,0);const r2=poseClipOk(c);out.push({key:k,i,face:'L',ok:r2.ok,edges:r2.edges,w:r2.w,h:r2.h,baseW:img.baseW||null,scale:typeof sprScale==='function'?sprScale(img):1})})}return out}
+function framePalette(img){if(!img||!img.getContext)return new Set();const g=img.getContext('2d'),id=g.getImageData(0,0,img.width,img.height),s=new Set();for(let i=0;i<id.data.length;i+=4){if(id.data[i+3]>0)s.add(id.data[i]+','+id.data[i+1]+','+id.data[i+2])}return s}
+function anim6PaletteReport(baseBag){const out=[];if(typeof NPCF!=='object')return out;for(const k of Object.keys(NPCF)){const set=NPCF[k];if(!Array.isArray(set)||!set.length)continue;const base=baseBag&&baseBag[k]?baseBag[k]:framePalette(set[0]);let neu=0;const novel=new Set();for(const img of set){const pal=framePalette(img);for(const c of pal){if(!base.has(c)){neu++;novel.add(c)}}}out.push({key:k,frames:set.length,baseColors:base.size,novel:neu,novelSample:[...novel].slice(0,12),ok:neu===0})}return out}
 
 function hurtDeathKey(e){if(!e)return null;if(e.s=='demon')return e.phase>1?'demon'+e.phase:'demon';return e.s}
 // Hurt recoil within existing fl hit-flash window. Draw-only; no stagger/movement change (bosses stay immune).
