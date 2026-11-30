@@ -2178,7 +2178,7 @@ function knight2(f){const c=cvs(64),g=c.getContext('2d');g.translate(8,14);const
  const o=outline(c);{const g=o.getContext('2d');g.setTransform(1,0,0,1,8,14);const{p}=PX(g);
  if(f.smear){const[s0,s1]=f.smear.map(d=>d*Math.PI/180);for(let y=-30;y<=30;y++)for(let x=-30;x<=30;x++){const rr=Math.hypot(x,y);if(rr<13||rr>29)continue;const t=Math.atan2(y,x),k=(t-s0)/(s1-s0);if(k<0||k>1)continue;g.globalAlpha=Math.min(1,k*k*(rr>25?1.1:.7)*(.35+.65*(rr-13)/16));p(hx+x,hy+y,rr>26?'#ffffff':rr>21?'#c8e8ff':'#7aa0ff')}g.globalAlpha=1}
  g.setTransform(1,0,0,1,0,0)}o.hd=1;o.ow=32;o.bob=y0;return o}
-function flash(c,col,a){const n=tint(c,col,a);n.hd=1;n.ow=32;n.bob=c.bob||0;return n}
+function flash(c,col,a){const n=tint(c,col,a);n.hd=1;n.ow=32;n.bob=c.bob||0;if(c.baseW!=null)n.baseW=c.baseW;return n}
 function knightRunOpts(i){const ph=i/8*Math.PI*2,s=Math.sin(ph),cs=Math.cos(ph);return {leg:[Math.round(s*4),Math.round(-s*4),Math.max(0,Math.round(cs*3)),Math.max(0,Math.round(-cs*3))],bob:Math.round(Math.abs(s)*-1.6+1),cw:ph,cs:2,plume:1,sword:-38}}
 function runFrame(n){let i=Math.floor(P.runA)%n;if(i<0)i+=n;if(P.face&&Math.sign(P.vx)===-P.face)i=(n-i)%n;return i}
 {const run=[];for(let i=0;i<8;i++)run.push(knight2(knightRunOpts(i)));
@@ -2827,12 +2827,12 @@ function gauntCols(h){h=h||(P&&P.heir);const i=h&&h.name?hhash(h.name)%HPAL.leng
 function drawGauntlet(g,hs,face,heir){const pix=hs.pix,cols=gauntCols(heir),f=face==null?(P?P.face:1):face;g.save();g.translate(hs.x,hs.y);g.imageSmoothingEnabled=false;if(f<0)g.scale(-1,1);
  for(let y=0;y<7;y++)for(let x=0;x<7;x++){const x1=Math.round((x-3.5)*pix),y1=Math.round((y-3.5)*pix),x2=Math.round((x+1-3.5)*pix),y2=Math.round((y+1-3.5)*pix);
   g.fillStyle=(y==6||x==6)?cols[2]:(y==0||x==0)?cols[1]:cols[0];g.fillRect(x1,y1,Math.max(1,x2-x1),Math.max(1,y2-y1))}g.restore()}
-function paintHeld(g,o){const id=o.id||'sword';if(!WIMG[id])paintWeapon(id);const ang=o.ang||0,sc=o.sc||1,face=o.face||1,img=WIMG[id],base=img.baseW||img.width||48,src=img.width||48,big=id=='ugs'?1.6:1,sz0=20*sc*big,sz=sz0*(src/base),ps=sz/src,gp=WGRIP[id]||img.grip||{x:5.5,y:base/2},pix=(20*(o.ds||1)*sc)/64,hs={x:o.x,y:o.y,pix};
+function paintHeld(g,o){const id=o.id||'sword';if(!WIMG[id])paintWeapon(id);const ang=o.ang||0,sc=o.sc||1,face=o.face||1,img=WIMG[id],base=img.baseW||img.width||48,src=img.width||48,big=id=='ugs'?1.6:1,sz0=20*sc*big,sz=sz0*(src/base),ps=sz/src,gpLogic=WGRIP[id]||{x:5.5,y:id=='ugs'?36:24},gp=img.grip||gpLogic,pix=(20*(o.ds||1)*sc)/64,hs={x:o.x,y:o.y,pix};
  if(o.ghost){g.save();g.globalAlpha=o.ghost}
  g.save();g.imageSmoothingEnabled=false;g.translate(hs.x,hs.y);g.scale(face<0?-1:1,1);
  const smear=o.atk&&(id=='gs'||id=='ugs'||id=='sword'||id=='halb'||id=='axe'),hitOn=smear&&typeof wepHitActive==='function'&&wepHitActive();
- if(smear){g.save();g.globalAlpha=hitOn?(id=='ugs'?.72:.58):(id=='ugs'?.5:.38);const steps=hitOn?5:3,gap=id=='ugs'?(hitOn?.18:.22):(hitOn?.11:.14),thick=hitOn?1.35:1;for(let i=steps;i>=1;i--){g.save();g.rotate(ang-i*gap);g.fillStyle=i<=2?(hitOn?'#f4f7fb':'#e8eef6'):(hitOn?'#8a96a8':'#5a6272');g.fillRect((id=='ugs'?30:gp.x+8)*ps,id=='ugs'?-8*ps*thick:-ps*.8*thick,sz*(id=='ugs'?(hitOn?.72:.62):(hitOn?.58:.48)),id=='ugs'?16*ps*thick:ps*1.5*thick);g.restore()}g.restore()}
- g.rotate(ang);if(id=='spear'&&o.ext){g.translate(o.ext*.5*(42-(gp.x||5.5))*ps,0)}g.drawImage(img,-gp.x*ps,-gp.y*ps,sz,sz);
+ if(smear){g.save();g.globalAlpha=hitOn?(id=='ugs'?.72:.58):(id=='ugs'?.5:.38);const steps=hitOn?5:3,gap=id=='ugs'?(hitOn?.18:.22):(hitOn?.11:.14),thick=hitOn?1.35:1;for(let i=steps;i>=1;i--){g.save();g.rotate(ang-i*gap);g.fillStyle=i<=2?(hitOn?'#f4f7fb':'#e8eef6'):(hitOn?'#8a96a8':'#5a6272');g.fillRect((id=='ugs'?30:(gpLogic.x||5.5)+8)*ps,id=='ugs'?-8*ps*thick:-ps*.8*thick,sz*(id=='ugs'?(hitOn?.72:.62):(hitOn?.58:.48)),id=='ugs'?16*ps*thick:ps*1.5*thick);g.restore()}g.restore()}
+ g.rotate(ang);if(id=='spear'&&o.ext){g.translate(o.ext*.5*(42-(gpLogic.x||5.5))*ps,0)}g.drawImage(img,-gp.x*ps,-gp.y*ps,sz,sz);
  if(id=='bow'&&img.tips){const full=o.bowC?Math.min(1,o.bowC/42):o.bowSnap?Math.max(0,(o.bowSnap-1)/7):0,pull=full*6.5,pts=img.tips,[a,b]=pts;
   const ax=(a.x-gp.x)*ps,ay=(a.y-gp.y)*ps,bx=(b.x-gp.x)*ps,by=(b.y-gp.y)*ps,mx=(ax+bx)/2-pull*ps,my=(ay+by)/2;
   g.strokeStyle='#f4ecd4';g.lineWidth=Math.max(1,ps*.9);g.lineJoin='miter';g.beginPath();g.moveTo(ax,ay);g.lineTo(mx,my);g.lineTo(bx,by);g.stroke();
@@ -2841,7 +2841,7 @@ function paintHeld(g,o){const id=o.id||'sword';if(!WIMG[id])paintWeapon(id);cons
    {const ch=Math.min(1,(o.bowC-1)/36);if(ch>=BOW_PERFECT_LO&&ch<BOW_PERFECT_HI){const pulse=.2+.12*Math.sin((typeof tick==='number'?tick:0)*.4);g.fillStyle='rgba(120,88,22,'+pulse+')';g.fillRect(ax-ps,ay-ps,ps*2.2,ps*2.2);g.fillRect(bx-ps,by-ps,ps*2.2,ps*2.2);g.fillStyle='rgba(160,120,36,'+(pulse*.65)+')';g.fillRect(mx-ps*.6,my-ps*1.4,ps*1.2,ps*2.8)}}}}
  g.restore();
  if(o.ghost){g.restore();return}
- const fdir=face<0?-1:1,along=id=='spear'&&o.ext?o.ext*.5*(42-(gp.x||5.5))*ps:0;
+ const fdir=face<0?-1:1,along=id=='spear'&&o.ext?o.ext*.5*(42-(gpLogic.x||5.5))*ps:0;
  let adx=Math.cos(ang),ady=Math.sin(ang);if(fdir<0)adx=-adx;
  const gx=hs.x+adx*along,gy=hs.y+ady*along;
  if(id=='spear'&&o.arm){const cols=gauntCols(o.heir),len=pix*9,x0=gx-adx*len,y0=gy-ady*len,th=Math.max(2,pix*2.4);
@@ -3546,7 +3546,9 @@ const TRAP=(function(){
    grip=6.5;ugsC.grip2=13;
   }
   let o=outline(ugsC||c);o.hd=1;o.ow=24;o.grip={x:grip,y:ugsC?36:24};if(ugsC&&ugsC.grip2)o.grip2=ugsC.grip2;if(tips)o.tips=tips;
-  o=uncrop(o,2,{skipB:1});WGRIP[id]=o.grip||{x:grip,y:ugsC?36:24};WIMG[id]=o;
+  // WGRIP stays in pre-pad logical space so meleeBladeBoxes/spearBladeBoxes match main;
+  // img.grip is shifted by uncrop for paintHeld drawing on the padded canvas.
+  const gripLogic={x:grip,y:ugsC?36:24};o=uncrop(o,2,{skipB:1});WGRIP[id]=gripLogic;WIMG[id]=o;
   let icon=o;if(id=='bow'&&tips&&tips.length==2){icon=cvs(48);const ig=icon.getContext('2d');ig.imageSmoothingEnabled=false;ig.drawImage(o,0,0);ig.fillStyle='#f4ecd4';const x=Math.round(tips[0].x),y0=Math.round(Math.min(tips[0].y,tips[1].y)),y1=Math.round(Math.max(tips[0].y,tips[1].y));for(let y=y0;y<=y1;y++)ig.fillRect(x,y,1,1)}
   WURL[id]=cropIcon(icon);
   if(id=='bow'){const a=cvs(16),ag=a.getContext('2d');ag.imageSmoothingEnabled=false;const A=PX(ag);
