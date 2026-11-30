@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-11-30-dread-mods';
+const BUILD='2026-11-30-pogo';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -130,6 +130,7 @@ const RELICS=[
 {id:'fang',n:'Vampire Fang',r:'common',d:'Every 10th kill restores 1 Heart.',i:["........","wwwwwwww",".wwrwww.",".ww..ww.","..w..w..","..r..w.."]},
 {id:'horn',n:'Warhorn',r:'common',d:'Arena start: invulnerable for 3 seconds.',i:["........","y.......","yy......",".yyy....","..yyyn..","...yyyy.","....nyyy","......yy"]},
 {id:'spur',n:'Silver Spur',r:'common',d:'Dash recharges 30% faster.',i:["........","...G....","..GlG...","...G....","...l....","..lll...",".ll.ll.."]},
+{id:'echospur',n:'Echo Spurs',r:'uncommon',d:'A successful pogo restores your dash. Short cooldown between restores.',i:["........","..LLLL..",".LllLlL.","L.LkkL.L","..LkkL..","..llll..",".ll..ll.","L......L"]},
 {id:'boots',n:'Featherfall Boots',r:'uncommon',d:'You can jump once more in mid-air.',i:["....ww..","...wwww.","..nnww..","..nn....","..nn....","..nnnn..",".nNNNNn."]},
 {id:'tome',n:'Ember Tome',r:'uncommon',d:'Every 4th slash hurls a fireball.',i:["........",".RRRRRR.",".RyyyyR.",".RyooyR.",".RyorrR.",".RyyyyR.",".RRRRRR."]},
 {id:'thorn',n:'Thorn Mail',r:'uncommon',d:'When hit, deal 6 damage to all nearby enemies.',i:["g..g..g.",".gGGGGg.","gGGlGGGg",".GlGGlG.","gGGlGGGg",".GGGGGG.","g.GGGG.g"]},
@@ -552,6 +553,7 @@ lucky:({r,p,ball,circ})=>{ball(7.5,7.5,6,Y);circ(7.5,7.5,4,Yd);for(const[x,y]of[
 fang:({r,p,line})=>{for(let i=0;i<6;i++)r(3+i,2+i,8-2*i>0?10-2*i:1,1,G);r(3,2,10,2,G);r(3,2,10,1,W);line(5,4,7,12,G,2);line(10,4,8,12,Gm,2);p(7,13,Rr);p(8,13,Rr);p(7,14,Rd);r(4,2,8,1,Rd)},
 horn:({r,p,line})=>{for(let i=0;i<9;i++)r(2+i,9-Math.floor(i/2),2,2+Math.floor(i/1.6),i%3?Y:Yd);r(11,3,3,8,Yd);r(11,3,3,1,Yl);r(12,4,1,6,Bd);line(3,11,10,6,Yl);r(5,12,6,1,Br)},
 spur:({r,p,circ,line})=>{line(2,6,9,6,Gm,2);line(2,8,9,8,Gd);circ(11.5,7.5,3,Gm);circ(11.5,7.5,1,K);for(const[x,y]of[[11,2],[11,13],[15,7],[8,4],[14,4],[14,11],[8,11]])p(Math.min(14,x),y,G);hl(p,[[3,6],[4,6]])},
+echospur:({r,p,circ,line,b})=>{b(3,4,10,6,Gd);r(4,5,8,4,Gm);r(5,6,6,2,G);circ(5.5,11.5,2.2,Gd);circ(10.5,11.5,2.2,Gd);circ(5.5,11.5,1,K);circ(10.5,11.5,1,K);line(7,3,9,3,Pd);p(8,2,Pu);hl(p,[[4,5],[5,5]],G);p(11,7,K)},
 boots:({r,p,b})=>{b(5,3,5,8,Br);b(4,10,9,4,Bd);r(5,10,8,1,Br);r(3,4,2,3,W);r(2,5,2,2,G);r(10,4,3,2,W);r(11,3,2,1,G);hl(p,[[6,4],[6,5]],Bl);r(4,13,9,1,K)},
 tome:({r,p,b})=>{b(2,2,12,12,Rd);r(3,3,10,10,Rr);r(4,4,8,8,Rd);r(5,5,6,6,Or);r(6,6,4,4,Y);r(7,7,2,2,W);r(2,2,2,12,Bd);hl(p,[[4,3],[5,3],[6,3]],Rl)},
 thorn:({r,p,b,line})=>{b(3,3,10,10,Gd2);r(4,4,8,8,'#4a9a3a');for(const[x,y]of[[2,4],[13,4],[2,10],[13,10],[5,2],[10,2],[5,13],[10,13]])p(x,y,G);line(5,6,10,11,Gr);line(10,6,5,11,Gr);hl(p,[[4,4],[5,4]],Gr)},
@@ -745,13 +747,15 @@ function openChest(c){if(c.open)return;if(c.kind=='fairy'){if(c.fail){log('This 
  c.open=1;sfx('open');burst(c.x+4,c.y+2,c.kind=='fairy'?'#6fe8ff':'#ffd24a',24);const g=addGold((c.kind=='fairy'?30:c.big?30:12)+R(12)+act*6);log(`Chest opened: +${g} gold!`,'#ffd24a');
  if(c.kind=='fairy')gainRelic(randRelic(['uncommon','rare']));else if(c.big||R(5)==0)gainRelic(randRelic(['common','uncommon']));else if(R(2)&&Math.random()<DROPM()){P.pots++;log('...and a Healing Draught.','#f6f')}if(c.kind!='fairy'&&!isModal())maybeWeapon(c.big?.22:.12)}
 const MV={run:1.5,gAcc:.38,gDec:.5,turn:.8,aAcc:.3,aDec:.1,overDec:.06,grav:.24,fallGrav:.31,apexG:.5,apexV:.75,fallCap:5,fastFall:6.2,jumpV:-4.4,cutV:-1.3,dropDelay:4,minJump:5,coyote:7,buffer:8,dashT:11,dashV:4,dashCarry:1.35,dashBuf:6,atkBuf:8,atkT:14,atkCD:18,lunge:.7,atkMove:.85,hitstop:3,corner:3,ledge:4};
+const POGO_VY=-4.8,ECHO_SPUR_ICD=20;
 const DASH_IFRAMES=9,MELEE_WIND=8;
+function applyPogo(){P.vy=POGO_VY;P.canDash=1;P.airJ=1;P.atkT=5;P.chainLeft=0;if(has('echospur')&&!(P.echoIcd>0)){P.dashCD=0;P.canDash=1;P.echoIcd=ECHO_SPUR_ICD;burst(P.x+3,P.y+P.h,'#9aa3b8',6);L.fx.push({x:P.x+3,y:P.y-6,t:tick,s:'DASH',c:'#c8d0e0'})}}
 const approach=(v,t,a)=>v<t?Math.min(t,v+a):Math.max(t,v-a);
 function freeBox(x,y,w,h){for(let ty=Math.floor(y/8);ty<=Math.floor((y+h-.01)/8);ty++)for(let tx=Math.floor(x/8);tx<=Math.floor((x+w-.01)/8);tx++)if(solid(tx,ty))return false;return true}
 function update(){tick++;if(mode!='combat'||isModal()){pressed.clear();return}P.ox=P.x;P.oy=P.y;for(const e of L.mobs){e.ox=e.x;e.oy=e.y}if(hitstop>0){hitstop--;return}run.time++;const I=readInput();
  if(I.pauseP)return pauseMenu();
  if(I.healP&&has('oath')){if(tick-(P.oaMsg||-999)>120){P.oaMsg=tick;log('Oathbreaker: you cannot drink Draughts.','#ff5a5a')}}else if(I.healP&&P.pots>0&&P.hp<P.mhp){P.pots--;const h=(has('flask')?3:2)+(has('bando')?1:0);heal(h);burst(P.x+3,P.y+4,'#f6f',14);log(`You drink a draught. +${h} Hearts`,'#f6f')}
- if(P.ground){P.coy=MV.coyote;P.canDash=1;P.airJ=1}else P.coy--;P.buf=I.jumpP?MV.buffer:P.buf-1;P.dashBuf=I.dashP?MV.dashBuf:(P.dashBuf||0)-1;P.atkBuf=I.atkP?MV.atkBuf:(P.atkBuf||0)-1;if(P.sx==null){P.sx=1;P.sy=1;P.trail=[];P.runA=0}P.sx+=(1-P.sx)*.22;P.sy+=(1-P.sy)*.22;for(const t of P.trail)t.a-=.07;P.trail=P.trail.filter(t=>t.a>0);P.dashCD--;P.atkCD--;if(P.comboT>0)P.comboT--;if(P.bowSnap>0)P.bowSnap--;if(P.dashCrit>0)P.dashCrit--;P.splCD=Math.max(0,(P.splCD||0)-1);P.inv--;P.kbT--;P.talCD--;if(P.blockT>0)P.blockT--;if(P.parryT>0)P.parryT--;if(P.aegisT>0)P.aegisT--;
+ if(P.ground){P.coy=MV.coyote;P.canDash=1;P.airJ=1}else P.coy--;P.buf=I.jumpP?MV.buffer:P.buf-1;P.dashBuf=I.dashP?MV.dashBuf:(P.dashBuf||0)-1;P.atkBuf=I.atkP?MV.atkBuf:(P.atkBuf||0)-1;if(P.sx==null){P.sx=1;P.sy=1;P.trail=[];P.runA=0}P.sx+=(1-P.sx)*.22;P.sy+=(1-P.sy)*.22;for(const t of P.trail)t.a-=.07;P.trail=P.trail.filter(t=>t.a>0);P.dashCD--;P.atkCD--;if(P.comboT>0)P.comboT--;if(P.bowSnap>0)P.bowSnap--;if(P.dashCrit>0)P.dashCrit--;P.splCD=Math.max(0,(P.splCD||0)-1);if(P.echoIcd>0)P.echoIcd--;P.inv--;P.kbT--;P.talCD--;if(P.blockT>0)P.blockT--;if(P.parryT>0)P.parryT--;if(P.aegisT>0)P.aegisT--;
  if(run.time%(has('prism')?120:Math.max(150,240-30*CU('lamp')))==0&&P.mp<P.mmp)P.mp++;
  // spell + talent
  if(I.spellP){const sp=SPELLS[P.spell];if((P.splCD||0)>0){}else if(P.mp>=sp.c){P.mp-=sp.c;P.splCD=Math.round((sp.cd||0)*(1-.1*CU('rhythm')));const n0=L.pshots.length;sp.cast();for(let i=n0;i<L.pshots.length;i++){L.pshots[i].dmg+=2*CU('spp')+(has('hexlens')?3:0);if(has('lantern'))L.pshots[i].dmg=Math.round(L.pshots[i].dmg*2.5+5)}sfx('spell');burst(P.x+3,P.y+3,'#b05ae0',8);shake=Math.max(shake,3)}else log('Not enough mana!','#6fc8ff')}
@@ -786,10 +790,11 @@ function update(){tick++;if(mode!='combat'||isModal()){pressed.clear();return}P.
  // sword hits
  if(P.atkT>0){P.atkT--;const _wp=wepHit();if(_wp){P.hitId=P.swing*10+(P.chainI||0)*3+_wp.sub;P.wDmg=_wp.dmg;const sb=swordBox();let pogo=false;
   for(const e of L.mobs)if(e.hitBy!=P.hitId&&!e.hidden&&!e.imm&&attackTouch(e)){if(e.shield&&(P.atkDir=='side'||P.atkDir=='low')&&Math.sign((P.x+P.w/2)-(e.x+e.w/2))==e.face){e.hitBy=P.hitId;sfx('block');burst(e.x+(e.face>0?e.w:0),e.y+e.h/2,'#ffd24a',8);L.fx.push({x:e.x+e.w/2,y:e.y-4,t:tick,s:'BLOCK',c:'#9aa3b8'});P.vx-=P.face*1.5;continue}e.hitBy=P.hitId;sfx('hit');const sk=!!(P.atkSkillCrit||(QW().kind=='thrust'&&spearJabCrit())),cr=sk||rollChanceCrit(),d=Math.max(1,Math.round((atk()+R(2))*QW().dmg*(P.wDmg||1)*(P.gBonus||1)))*(cr?critMul():1);if(has('pact')){P.pactN=(P.pactN||0)+1;if(P.pactN%4==0&&P.hp<P.mhp){heal(1);L.fx.push({x:P.x+3,y:P.y-6,t:tick,s:'+1',c:'#ff6f8f'})}}const dealt=woundMob(e,d);e.crit=cr&&dealt>0;if(e.crit)sfx('hit');e.fl=tick;if(dealt>0){const hw=hitWeight(cr);hitstop=hw.hs;shake=Math.max(shake,hw.sh);aegisOnHit();if(P.atkDashCrit&&cr)voidCritSpark(e.x+e.w/2,e.y+e.h/2);P.mp=Math.min(P.mmp,P.mp+1);L.fx.push({x:e.x+e.w/2,y:e.y-2,t:tick,s:cr?dealt+'!':''+dealt,c:cr?'#ffd24a':'#fff'});burst(e.x+e.w/2,e.y+e.h/2,P.atkDashCrit&&cr?'#4a0a18':'#fff',7);applyStagger(e);weaponBoon(e);if(P.atkDir=='down')pogo=true;else if(P.atkDir=='side'&&P.kbT<=0)P.vx-=P.face*1.4}}
-  for(const sh of L.shots)if(attackTouch(sh)){sh.dead=1;burst(sh.x,sh.y,'#f80',6);if(P.atkDir=='down')pogo=true}
+  // Projectiles use the swing AABB (not blade tip boxes) so mid-air shots stay pogoable after hitbox-sync. Hazards/lasers/meteors stay on L.haz / L.lasers and are never pogoable.
+  for(const sh of L.shots)if(ov(sb,sh)||attackTouch(sh)){sh.dead=1;sh.life=0;burst(sh.x,sh.y,'#f80',6);if(P.atkDir=='down')pogo=true}
   for(const pr of L.props)if(!pr.dead&&attackTouch(pr)){pr.dead=1;sfx('break');burst(pr.x+3,pr.y+3,'#9a5a2a',12);const g=addGold(2+R(4));burst(pr.x+3,pr.y+3,'#ffd24a',6);L.fx.push({x:pr.x+3,y:pr.y-2,t:tick,s:'+'+g+'g',c:'#ffd24a'});if(R(10)==0&&Math.random()<DROPM())L.items.push({x:pr.x,y:pr.y,w:6,h:6,vx:0,vy:-2});if(P.atkDir=='down')pogo=true}
   for(const c of L.chests)if(!c.open&&attackTouch(c))openChest(c);
-  if(pogo){P.vy=-4.2;P.canDash=1;P.airJ=1;P.atkT=5;P.chainLeft=0}}if(P.atkT<=0&&P.chainLeft>0){P.chainLeft--;P.chainI=(P.chainI||0)+1;P.atkT=P.mvLen||Math.max(8,Math.round(MV.atkT/QW().spd));sfx('slash')}}
+  if(pogo)applyPogo()}if(P.atkT<=0&&P.chainLeft>0){P.chainLeft--;P.chainI=(P.chainI||0)+1;P.atkT=P.mvLen||Math.max(8,Math.round(MV.atkT/QW().spd));sfx('slash')}}
  for(const c of L.chests)if(!c.open&&ov(P,c)&&(I.interP||I.uP))openChest(c);
  L.nearPortal=!!(L.portal&&ov(P,L.portal));if(L.nearPortal&&I.interP)return tryLeave();
  // enemies + projectiles
@@ -1371,6 +1376,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+ {id:'pogo',date:'Nov 30, 2026',t:'Higher pogo, shot kicks, Echo Spurs',d:'Down-slash bounce climbs a touch higher off foes, urns, and shots. Mid-air enemy projectiles are easier to kick for a pogo and are destroyed or deflected cleanly; hazard beams, lasers, and meteors still punish. Echo Spurs, a dark steel run relic, restores your dash on a successful pogo with a short internal cooldown so it cannot loop. Parry stun, boss HP, damage tables, hitboxes, and old saves are unchanged.'},
  {id:'dreadmods',date:'Nov 30, 2026',t:'Dread commanders and clearer ground',d:'Each Dread rolls one or two commander mods \u2014 Bulwark (regenerating block charges), Fury (faster attack cadence), Retribution (a telegraphed dark nova after a hit), or Banner (a void tether that softens hits on nearby allies). Crimson/void silhouettes and a small dark label name the mods. Elite and boss slams, leaps, novas, and dives now pulse a floor ellipse or beam before they land; melee windups still show !. Parry stun, boss HP, damage values, the player kit, and saves are unchanged.'},
  {id:'skillcrits',date:'Nov 30, 2026',t:'Dash-strike and Perfect Release',d:'Finish a dash and swing or release within a few beats for a guaranteed skill crit \u2014 a dark crimson void spark marks the blow. The bow glints dark-gold while the draw passes through the last tenth (release before it caps) for a Perfect Release at x1.2; a real crit still wins if both land, and Executioner\u2019s Ring only boosts real crits. The spear\u2019s third-thrust double jab skill-crits on the second jab. Great Axe and Ultra Greatsword swings started on the ground deal +15% damage. Bonuses never stack past one per hit. Parry, boss HP, base damage, pogo, and saves are unchanged.'},
  {id:'hitweight',date:'Nov 30, 2026',t:'Heavier blades hit harder on the eye',d:'On-hit freeze and screen shake now follow each weapon\u2019s stagger: light blades stay snappy, axe and greatswords hang a beat longer, and critical hits bump both. Landing a melee swing also shaves Dark Aegis cooldown once \u2014 more for fast weapons \u2014 with a floor so the ward cannot be spammed. Parry stun, damage, the bow, and your saves are unchanged.'},
