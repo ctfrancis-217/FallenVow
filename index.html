@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-11-30-anim-telegraph-v4';
+const BUILD='2026-11-30-anim-heir-v3';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -1081,7 +1081,7 @@ function drawLevel(){const vw=VW/Z,vh=VH/Z,LW=L.w*8,LH=L.h*8;const ck=1-Math.pow
  cx.globalCompositeOperation='lighter';for(const s of L.shots.concat(L.pshots))glow(X(s.x+3),Y(s.y+3),10*Z,s.s=='orb'?'rgba(176,90,224,.6)':s.s=='ice'?'rgba(111,232,255,.6)':s.s=='axe'?'rgba(232,236,244,.4)':'rgba(255,138,42,.6)');
  for(const b of L.bolts){if(tick-b.t>12)continue;cx.strokeStyle='#6fe8ff';cx.lineWidth=Z*1.5;cx.beginPath();cx.moveTo(X(b.x1),Y(b.y1));for(let i=1;i<6;i++)cx.lineTo(X(b.x1+(b.x2-b.x1)*i/6+(Math.random()-.5)*8),Y(b.y1+(b.y2-b.y1)*i/6+(Math.random()-.5)*8));cx.lineTo(X(b.x2),Y(b.y2));cx.stroke()}
  cx.globalCompositeOperation='source-over';for(const s of L.shots.concat(L.pshots)){if(s.s=='axe'){cx.save();cx.translate(X(s.x+3),Y(s.y+3));cx.rotate(tick*.4);cx.drawImage(SP.axe,-4*Z,-4*Z,8*Z,8*Z);cx.restore()}else if(s.s=='arrow'){cx.save();cx.translate(X(s.x+4),Y(s.y+4));cx.rotate(Math.atan2(s.vy||0,s.vx||1));cx.drawImage(SP.arrow,-4*Z,-4*Z,8*Z,8*Z);cx.restore()}else spr(SP[s.s],s.x-1,s.y-1,8,s.vx<0)}
- const ds=P.ds;if(P.hp>0&&!(P.inv>0&&tick%6<3&&P.blockT<=0)){const FR=P.ch.s=='bk'?knightFrames():SPF[P.ch.s],spNow=QW().kind=='thrust'&&P.atkT>0?spearPose():null,sweep=spNow&&spNow.crouch&&(FR.sweep||FR.thrust),thrusting=!sweep&&spNow&&FR.thrust,st=P.kbT>0?'hurt':sweep?'sweep':thrusting?'thrust':P.atkT>0?(P.atkDir=='low'&&FR.low?'low':'atk'):!P.ground?(P.vy<0?'jump':'fall'):Math.abs(P.vx)>.3?'run':'idle',arr=FR[st]||FR.idle,lenA=P.mvLen||MV.atkT,fi=(st=='thrust'||st=='sweep')?0:st=='atk'||st=='low'?Math.max(0,Math.min(arr.length-1,Math.floor((lenA-P.atkT)/(4*lenA/MV.atkT)))):st=='run'?runFrame(arr.length):Math.floor(tick/30)%arr.length;
+ const ds=P.ds;if(P.hp>0&&!(P.inv>0&&tick%6<3&&P.blockT<=0)){const FR=P.ch.s=='bk'?knightFrames():SPF[P.ch.s],wid=P.wep||'sword',spNow=QW().kind=='thrust'&&P.atkT>0?spearPose():null,sweep=spNow&&spNow.crouch&&(FR.sweep||FR.thrust),thrusting=!sweep&&spNow&&FR.thrust,bowing=QW().kind=='bow'&&(P.bowC>0||P.bowSnap>0)&&FR.bow,st=P.kbT>0?'hurt':sweep?'sweep':thrusting?'thrust':bowing?'bow':P.atkT>0?(P.atkDir=='low'&&(FR['low_'+wid]||FR.low)?'low':P.atkDir=='up'&&FR['atkup_'+wid]?'atkup':'atk'):!P.ground?(P.vy<0?'jump':'fall'):Math.abs(P.vx)>.3?'run':'idle',arr=(st=='atk'&&FR['atk_'+wid])||(st=='low'&&FR['low_'+wid])||(st=='atkup'&&FR['atkup_'+wid])||FR[st]||FR.idle,lenA=P.mvLen||MV.atkT,fi=st=='bow'?((P.bowC||0)>=36||(P.bowSnap>0)?Math.min(arr.length-1,1):0):(st=='thrust'||st=='sweep'||st=='atk'||st=='low'||st=='atkup')?Math.max(0,Math.min(arr.length-1,Math.floor((lenA-P.atkT)/(4*lenA/MV.atkT)))):st=='run'?runFrame(arr.length):Math.floor(tick/30)%arr.length;
   for(const t of P.trail||[]){cx.globalAlpha=t.a;cx.globalCompositeOperation='lighter';const im=FR.ghost||(FR.ghost=tint(FR.run[1],'#b05ae0',.7)),tsz=20*ds*sprScale(im);spr(im,t.x+P.w/2-tsz/2,t.y+P.h-tsz+ds*1.25,tsz,t.f<0,t.a);cx.globalCompositeOperation='source-over'}
   const im=arr[fi]||arr[0],sz=20*ds*sprScale(im),sx=P.sx||1,sy=P.sy||1,w=sz*sx,h=sz*sy,spL=spearPose(),fx=P.x+P.w/2+(spL?spL.lunge*(P.face||1):0),fy=P.y+P.h+ds*1.25;P._hb=im.bob||0;if(P.face<0){cx.save();cx.translate(X(fx+w/2),Y(fy-h));cx.scale(-1,1);cx.drawImage(im,0,0,w*Z,h*Z);cx.restore()}else cx.drawImage(im,X(fx-w/2),Y(fy-h),w*Z,h*Z)}
  if(P.blockT>0){cx.globalCompositeOperation='lighter';glow(X(P.x+P.w/2),Y(P.y+P.h/2),22*Z,'rgba(106,42,154,.6)');cx.strokeStyle='#c890ff';cx.lineWidth=Z;cx.beginPath();cx.arc(X(P.x+P.w/2),Y(P.y+P.h/2),(12+Math.sin(tick/3))*Z,0,7);cx.stroke();cx.globalCompositeOperation='source-over'}
@@ -1406,6 +1406,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+ {id:'animheir',date:'Nov 30, 2026',t:'Heir attacks commit the whole body',d:'Black Knight and heir swings now wind up, contact, and follow through with a full-body commit: a step or lunge, torso lean, and cape thrown behind, plus a cleaner contact slash smear. Each weapon family has its own anticipation — sword shoulder cock, greatsword two-hand raise, Ultra Greatsword heave-back with the blade outside the body, axe overhead coil, halberd low-guard sweep back, spear deep pull-then-lunge, and bow nock-and-draw with an arrow glint at full draw. Up, low, aerial, thrust, and sweep share the same committed frames where they use them. Frames pad outward (never shrink) and draw through baseW/sprScale so on-screen size matches main; clip-safe facing either way. Hitboxes, weapon grip alignment, reach, MV.atkT/atk lengths, hit timing, bow Perfect Release (0.9 to under 1.0), parry stun, damage, crits, boss HP, and saves are unchanged.'},
  {id:'animtelegraph',date:'Nov 30, 2026',t:'Boss and elite telegraph poses',d:'Bosses and elites hold dedicated wind-up poses during attack telegraphs instead of idle loops. Demon Lord hellslash, meteor, and eclipse (all three phase sheets), Imp Warlord charge and leap, Lich spiral and laser, and Dragon King breath keep their Anim 1 frames. Elite Brute slam/charge, Death Knight charge, and Drake Knight slam/charge use much bolder silhouettes at gameplay zoom — deep crouch or forward lean, weapon far outside the body, optional dark-red rim. Pose and other character frames pad the canvas outward (never shrink art) so weapons, wings, and limbs are not cropped; draw scale uses baseW so on-screen size matches the pre-pad art. Hitboxes, telegraph lengths, parry stun, HP, damage, AI, and saves are unchanged. Lich laser still has no e.tele window; its pose shows during the existing beam-warn phase only.'},
  {id:'forgeglyphs',date:'Nov 30, 2026',t:'Soul Forge combat glyphs',d:'The Soul Forge now binds dark metallic combat glyphs under a weight cap: Siphon (+1 extra mana on melee hit), Trick (+3 mana on a successful pogo), and Haste (+7% move speed). Unlock glyphs and extra sockets with Soul Coins as a late-game grind (Siphon 300, socket 2 600, Trick 900, Haste 1,300, socket 3 1,800 — 4,900 total); equip and unequip freely in town so long as weight and sockets allow. Existing forge rites and prices are unchanged. Old saves load with empty glyph fields.'},
  {id:'pogo',date:'Nov 30, 2026',t:'Higher pogo, shot kicks, Echo Spurs',d:'Down-slash bounce climbs a touch higher off foes, urns, and shots. Mid-air enemy projectiles are easier to kick for a pogo and are destroyed or deflected cleanly; hazard beams, lasers, and meteors still punish. Echo Spurs, a dark steel run relic, restores your dash on a successful pogo with a short internal cooldown so it cannot loop. Parry stun, boss HP, damage tables, hitboxes, and old saves are unchanged.'},
@@ -2432,9 +2433,14 @@ function knightFrames(){if(!framesLive(P.hbset))P.hbset=heirSet(P.heir,1);return
 function heirSet(h,bare){const named=!!(h&&h.name),i=named?hhash(h.name)%HPAL.length:0,key=bare?'b'+i:i;if(!bare&&(!named||i==0))return SPF.bk;if(HSET[key])return HSET[key];const pal=HPAL[i],sv={...KP};
  if(i){[KP.a0,KP.a1,KP.a2,KP.a3,KP.a4,KP.a5]=pal.a;[KP.c0,KP.c1,KP.c2,KP.c3,KP.c4]=pal.c;KP._pl=pal.pl}
  const B=SPF.bk;const mk=o=>knight2(Object.assign({},o,bare?{nosword:1}:{}));const run=[];for(let k=0;k<8;k++)run.push(mk(knightRunOpts(k)))
+ const pose=typeof heirAtkPose==='function'?heirAtkPose:null,mkAtk=(wep,dir)=>pose?[0,1,2].map(ph=>mk(pose(wep,ph,dir))):[mk({sword:-150,cs:1,bob:1,cw:1}),mk({sword:5,cs:2,leg:[2,-2,0,0],cw:2,smear:[-150,5]}),mk({sword:50,cs:3,leg:[2,-2,0,0],cw:3,smear:[-60,50]})];
  const set={idle:[0,1,2,3].map(k=>mk({bob:k==1||k==2?1:0,cw:k*.5,cs:k%2?.5:0})),run,jump:[mk({tuck:1,cs:-1,sword:-85,plume:-1,cw:1})],fall:[mk({cs:3,plume:2,sword:-30,leg:[-1,1,1,0],cw:2})],
-  atk:[mk({sword:-150,cs:1,bob:1,cw:1}),mk({sword:5,cs:2,leg:[2,-2,0,0],cw:2,smear:[-150,5]}),mk({sword:50,cs:3,leg:[2,-2,0,0],cw:3,smear:[-60,50]})],low:[120,95,80].map((sw,k)=>mk({sword:sw,bob:3,cs:3,leg:[3,-3,1,0],tuck:1,cw:k,smear:k?[150,sw]:null})),thrust:[mk({nosword:1,nohand:1,bob:0,cs:0,cw:0,leg:[2,-1,0,1],sword:0})],sweep:[mk({nosword:1,nohand:1,bob:5,cs:3,leg:[4,-4,2,0],tuck:1,cw:1,sword:0})],
+  atk:mkAtk('sword','side'),low:mkAtk('sword','low'),
+  thrust:typeof heirThrustPose==='function'?[0,1,2].map(ph=>mk(heirThrustPose(ph))):[mk({nosword:1,nohand:1,bob:0,cs:0,cw:0,leg:[2,-1,0,1],sword:0})],
+  sweep:typeof heirSweepPose==='function'?[0,1,2].map(ph=>mk(heirSweepPose(ph))):[mk({nosword:1,nohand:1,bob:5,cs:3,leg:[4,-4,2,0],tuck:1,cw:1,sword:0})],
+  bow:typeof heirBowDrawPose==='function'?[mk(heirBowDrawPose(0)),mk(heirBowDrawPose(1))]:null,
   hurt:[flash(mk({sword:40,bob:-1,cs:3,plume:2,cw:2,glow:0}),'#ffffff',.55),flash(mk({sword:40,bob:-1,cs:3,plume:2,cw:2.5}),'#ff3030',.45)],death:B.death};
+ if(pose)for(const w of['sword','gs','ugs','axe','halb','spear']){set['atk_'+w]=mkAtk(w,'side');set['low_'+w]=mkAtk(w,'low');set['atkup_'+w]=mkAtk(w,'up')}
  if(i){Object.assign(KP,sv);delete KP._pl}return HSET[key]=set}
 
 // ---------- boss portrait icons (map / legend / minimap) ----------
@@ -2824,8 +2830,8 @@ function drawGauntlet(g,hs,face,heir){const pix=hs.pix,cols=gauntCols(heir),f=fa
 function paintHeld(g,o){const id=o.id||'sword';if(!WIMG[id])paintWeapon(id);const ang=o.ang||0,sc=o.sc||1,face=o.face||1,img=WIMG[id],base=img.baseW||img.width||48,src=img.width||48,big=id=='ugs'?1.6:1,sz0=20*sc*big,sz=sz0*(src/base),ps=sz/src,gp=WGRIP[id]||img.grip||{x:5.5,y:base/2},pix=(20*(o.ds||1)*sc)/64,hs={x:o.x,y:o.y,pix};
  if(o.ghost){g.save();g.globalAlpha=o.ghost}
  g.save();g.imageSmoothingEnabled=false;g.translate(hs.x,hs.y);g.scale(face<0?-1:1,1);
- const smear=o.atk&&(id=='gs'||id=='ugs'||id=='sword'||id=='halb'||id=='axe');
- if(smear){g.save();g.globalAlpha=id=='ugs'?.5:.38;for(let i=3;i>=1;i--){g.save();g.rotate(ang-i*(id=='ugs'?.22:.14));g.fillStyle=i==1?'#e8eef6':'#5a6272';g.fillRect((id=='ugs'?30:gp.x+8)*ps,id=='ugs'?-8*ps:-ps*.8,sz*(id=='ugs'?.62:.48),id=='ugs'?16*ps:ps*1.5);g.restore()}g.restore()}
+ const smear=o.atk&&(id=='gs'||id=='ugs'||id=='sword'||id=='halb'||id=='axe'),hitOn=smear&&typeof wepHitActive==='function'&&wepHitActive();
+ if(smear){g.save();g.globalAlpha=hitOn?(id=='ugs'?.72:.58):(id=='ugs'?.5:.38);const steps=hitOn?5:3,gap=id=='ugs'?(hitOn?.18:.22):(hitOn?.11:.14),thick=hitOn?1.35:1;for(let i=steps;i>=1;i--){g.save();g.rotate(ang-i*gap);g.fillStyle=i<=2?(hitOn?'#f4f7fb':'#e8eef6'):(hitOn?'#8a96a8':'#5a6272');g.fillRect((id=='ugs'?30:gp.x+8)*ps,id=='ugs'?-8*ps*thick:-ps*.8*thick,sz*(id=='ugs'?(hitOn?.72:.62):(hitOn?.58:.48)),id=='ugs'?16*ps*thick:ps*1.5*thick);g.restore()}g.restore()}
  g.rotate(ang);if(id=='spear'&&o.ext){g.translate(o.ext*.5*(42-(gp.x||5.5))*ps,0)}g.drawImage(img,-gp.x*ps,-gp.y*ps,sz,sz);
  if(id=='bow'&&img.tips){const full=o.bowC?Math.min(1,o.bowC/42):o.bowSnap?Math.max(0,(o.bowSnap-1)/7):0,pull=full*6.5,pts=img.tips,[a,b]=pts;
   const ax=(a.x-gp.x)*ps,ay=(a.y-gp.y)*ps,bx=(b.x-gp.x)*ps,by=(b.y-gp.y)*ps,mx=(ax+bx)/2-pull*ps,my=(ay+by)/2;
@@ -3391,47 +3397,71 @@ const TRAP=(function(){
 // No lightGrid 2x, no tile32, no boldPix, no room vignette. Grips / ow / dsz unchanged.
 (function(){
  // ---- heir: cleaner 16-bit Black Knight ----
- knight2=function(f){const c=cvs(64),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(8,14);const{r,p,line}=PX(g),K=KP,y0=Math.round((f.bob||0)),cw=f.cw||0;
-  // plate with hard UL highlight ridge + LR shadow + rivet speck
+ // Anim 2: lean (torso/helm shift), raise (shoulder cock). Bob unchanged so grip/hitbox Y stay put.
+ knight2=function(f){const c=cvs(64),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(8,14);const{r,p,line}=PX(g),K=KP,y0=Math.round((f.bob||0)),cw=f.cw||0,ln=Math.round(f.lean||0),rs=Math.round(f.raise||0);
   const plate=(x,y,w,h,base,hi,lo)=>{r(x,y,w,h,base);r(x,y,w,1,hi);r(x,y,1,h,hi);r(x,y+h-1,w,1,lo);r(x+w-1,y,1,h,lo);if(w>3&&h>3){p(x+1,y+1,hi);p(x+w-2,y+h-2,lo)}};
   const rivet=(x,y)=>{p(x,y,K.a5);p(x+1,y,K.a3);p(x,y+1,K.a1)};
-  // cape (behind) – 5-tone ramp, hard fold edges
-  if(!f.nocape){const top=20+y0,len=f.tuck?18:24;for(let y=0;y<len;y++){const sw=Math.sin(y/5+cw)*(y/len)*3,w=6+Math.floor(y*.5),x0=Math.round(16-w-(f.cs||0)*y/6+sw);
+  // cape (behind) – thrown by cs; lean shifts hang origin slightly
+  if(!f.nocape){const top=20+y0,len=f.tuck?18:24;for(let y=0;y<len;y++){const sw=Math.sin(y/5+cw)*(y/len)*3,w=6+Math.floor(y*.5),x0=Math.round(16-w-(f.cs||0)*y/6+sw+ln*.35);
    for(let x=0;x<w+3;x++){const u=x/(w+2),fold=Math.sin(x*.9+cw*2+y*.15);let col=u<.12?K.c0:u<.35?K.c1:u<.65?K.c2:u<.88?K.c3:K.c4;if(fold>.7&&u>.18)col=K.c4;if(fold<-.75)col=K.c0;if(y>len-3)col=y==len-1?K.c0:K.c1;if(x===0)col=K.c0;p(x0+x,top+y,col)}
    if(y<5)p(x0+w+2,top+y,K.c4)}}
-  // legs
+  // legs (planted — no lean)
   const leg=(x,ox,lift,back)=>{const ly=36+y0,h=12-lift,X=x+ox;const B=back?K.a1:K.a2,H=back?K.a2:K.a4;plate(X,ly,7,h,B,H,K.a0);r(X+1,ly+4-lift*.5,5,2,back?K.a2:K.a3);p(X+2,ly+4-lift*.5,K.a5);r(X-1,ly+h-2,9,3,back?K.a0:K.a1);r(X,ly+h-2,8,1,back?K.a1:K.a3);rivet(X+2,ly+2)};
-  const L=f.leg||[0,0,0,0];if(f.tuck){leg(15,1,4,1);leg(24,2,5,0)}else{leg(15,L[0],L[2],1);leg(24,L[1],L[3],0)}
-  // torso: breastplate w/ polished ridge, faulds
-  plate(14,20+y0,20,15,K.a2,K.a4,K.a0);r(15,21+y0,6,10,K.a3);r(15,21+y0,2,9,K.a5);p(15,21+y0,K.a5);r(23,21+y0,1,12,K.a1);r(24,21+y0,1,12,K.a4);r(29,22+y0,4,10,K.a1);
-  // chest cross — stays a CROSS (vertical + horizontal bar)
-  r(22,23+y0,4,8,K.r0);r(23,23+y0,2,8,K.r1);r(20,25+y0,8,2,K.r0);r(21,25+y0,6,1,K.r1);p(23,24+y0,K.r2);p(24,26+y0,K.r2);
-  r(14,33+y0,20,2,K.g0);r(14,33+y0,20,1,K.g1);r(22,33+y0,4,2,K.g2);for(let i=0;i<3;i++){plate(15+i*6,35+y0,6,3,K.a1,K.a3,K.a0);rivet(17+i*6,36+y0)}
-  // pauldrons
-  plate(11,19+y0,6,6,K.a1,K.a3,K.a0);plate(27,17+y0,10,5,K.a2,K.a5,K.a0);plate(28,21+y0,9,4,K.a2,K.a3,K.a0);p(28,17+y0,K.a5);p(30,19+y0,K.g1);p(34,19+y0,K.g1);rivet(30,18+y0);rivet(13,20+y0);
-  // great helm: polished top edge, SINGLE clear red visor slit
-  plate(16,4+y0,18,17,K.a2,K.a5,K.a0);r(17,5+y0,4,13,K.a3);r(17,5+y0,1,12,K.a5);r(24,4+y0,2,6,K.a4);r(18,4+y0,12,1,K.a5);p(19,5+y0,K.a5);p(32,6+y0,K.a1);
-  r(21,11+y0,13,4,K.o);r(22,12+y0,11,2,K.r1);r(22,12+y0,11,1,K.r2);p(32,12+y0,'#ffffff');p(33,13+y0,K.r0);
-  if(f.glow!==0){g.globalAlpha=.28;r(20,10+y0,16,6,K.r1);g.globalAlpha=1}
-  for(let i=0;i<3;i++)p(28+i*2,17+y0,K.o);r(16,19+y0,18,2,K.a1);r(19,20+y0,12,1,K.g0);rivet(18,7+y0);rivet(30,8+y0);
-  // plume
-  const ps=f.plume||0;for(let i=0;i<10;i++){const px=24-i*1.5-ps*i*.25,py=2+y0+Math.sin(i*.6+cw)*1.2+i*.35*(ps>0?1:0);r(px,py,3,3,K._pl?K._pl[i<3?0:i<7?1:2]:i<3?K.r1:i<7?'#c02830':K.r0);if(i<5)p(px+1,py,K.r2)}
-  // sword placeholder (skipped when held-weapon overlay draws)
+  const L=f.leg||[0,0,0,0];if(f.tuck){leg(15,1+Math.min(2,Math.max(0,L[0]||0)),4,1);leg(24,2+Math.min(2,Math.max(-2,L[1]||0)),5,0)}else{leg(15,L[0],L[2],1);leg(24,L[1],L[3],0)}
+  // torso/helm/pauldrons lean & raise; grip hand stays at fixed slot so paintHeld + hitboxes match
+  const tx=14+ln,hx0=16+ln,pxN=27+ln,pxF=11+ln;
+  plate(tx,20+y0,20,15,K.a2,K.a4,K.a0);r(tx+1,21+y0,6,10,K.a3);r(tx+1,21+y0,2,9,K.a5);p(tx+1,21+y0,K.a5);r(tx+9,21+y0,1,12,K.a1);r(tx+10,21+y0,1,12,K.a4);r(tx+15,22+y0,4,10,K.a1);
+  r(tx+8,23+y0,4,8,K.r0);r(tx+9,23+y0,2,8,K.r1);r(tx+6,25+y0,8,2,K.r0);r(tx+7,25+y0,6,1,K.r1);p(tx+9,24+y0,K.r2);p(tx+10,26+y0,K.r2);
+  r(tx,33+y0,20,2,K.g0);r(tx,33+y0,20,1,K.g1);r(tx+8,33+y0,4,2,K.g2);for(let i=0;i<3;i++){plate(tx+1+i*6,35+y0,6,3,K.a1,K.a3,K.a0);rivet(tx+3+i*6,36+y0)}
+  plate(pxF,19+y0-(rs>2?1:0),6,6,K.a1,K.a3,K.a0);plate(pxN,17+y0-rs,10,5,K.a2,K.a5,K.a0);plate(pxN+1,21+y0-Math.floor(rs*.5),9,4,K.a2,K.a3,K.a0);p(pxN,17+y0-rs,K.a5);p(pxN+2,19+y0-rs,K.g1);p(pxN+6,19+y0-rs,K.g1);rivet(pxN+2,18+y0-rs);rivet(pxF+2,20+y0);
+  if(rs>=3){plate(pxF-1,12+y0-Math.min(6,rs),5,8,K.a2,K.a4,K.a0);plate(pxF,8+y0-Math.min(8,rs),6,6,K.a2,K.a5,K.a0);rivet(pxF+2,10+y0-Math.min(8,rs))}
+  plate(hx0,4+y0,18,17,K.a2,K.a5,K.a0);r(hx0+1,5+y0,4,13,K.a3);r(hx0+1,5+y0,1,12,K.a5);r(hx0+8,4+y0,2,6,K.a4);r(hx0+2,4+y0,12,1,K.a5);p(hx0+3,5+y0,K.a5);p(hx0+16,6+y0,K.a1);
+  r(hx0+5,11+y0,13,4,K.o);r(hx0+6,12+y0,11,2,K.r1);r(hx0+6,12+y0,11,1,K.r2);p(hx0+16,12+y0,'#ffffff');p(hx0+17,13+y0,K.r0);
+  if(f.glow!==0){g.globalAlpha=.28;r(hx0+4,10+y0,16,6,K.r1);g.globalAlpha=1}
+  for(let i=0;i<3;i++)p(hx0+12+i*2,17+y0,K.o);r(hx0,19+y0,18,2,K.a1);r(hx0+3,20+y0,12,1,K.g0);rivet(hx0+2,7+y0);rivet(hx0+14,8+y0);
+  const ps=f.plume||0;for(let i=0;i<10;i++){const px=hx0+8-i*1.5-ps*i*.25,py=2+y0+Math.sin(i*.6+cw)*1.2+i*.35*(ps>0?1:0);r(px,py,3,3,K._pl?K._pl[i<3?0:i<7?1:2]:i<3?K.r1:i<7?'#c02830':K.r0);if(i<5)p(px+1,py,K.r2)}
+  // fixed grip anchor (42.5 canvas / handWorld); bob alone moves Y — never lean/raise the hand
   const a=(f.sword??-65)*Math.PI/180,hx=34,hy=28+y0,ca=Math.cos(a),sa=Math.sin(a);
   if(!f.nohand){plate(31,25+y0,7,7,K.a2,K.a4,K.a0);rivet(33,27+y0)}
   if(!f.nosword){line(hx+ca*5,hy+sa*5,hx+ca*27,hy+sa*27,K.st0,3);line(hx+ca*5,hy+sa*5,hx+ca*26,hy+sa*26,K.st1,2);line(hx+ca*6-sa*.5,hy+sa*6+ca*.5,hx+ca*24-sa*.5,hy+sa*24+ca*.5,K.st2);p(hx+ca*27,hy+sa*27,K.st2);
    line(hx+ca*5+sa*5,hy+sa*5-ca*5,hx+ca*5-sa*5,hy+sa*5+ca*5,K.g1,2);p(hx+ca*5+sa*5,hy+sa*5-ca*5,K.g2);line(hx,hy,hx+ca*4,hy+sa*4,'#5a321a',2);r(hx-ca*2-1,hy-sa*2-1,3,3,K.g1);p(hx-ca*2,hy-sa*2,K.g2)}
   const o=outline(c);{const g2=o.getContext('2d');g2.setTransform(1,0,0,1,8,14);const{p:pp}=PX(g2);
-  if(f.smear){const[s0,s1]=f.smear.map(d=>d*Math.PI/180);for(let y=-30;y<=30;y++)for(let x=-30;x<=30;x++){const rr=Math.hypot(x,y);if(rr<13||rr>29)continue;const t=Math.atan2(y,x),k=(t-s0)/(s1-s0);if(k<0||k>1)continue;g2.globalAlpha=Math.min(1,k*k*(rr>25?1.1:.7)*(.35+.65*(rr-13)/16));pp(hx+x,hy+y,rr>26?'#ffffff':rr>21?'#c8e8ff':'#7aa0ff')}g2.globalAlpha=1}
+  if(f.smear){const[s0,s1]=f.smear.map(d=>d*Math.PI/180),pow=f.smearPow||1.35,rLo=11,rHi=31;for(let y=-32;y<=32;y++)for(let x=-32;x<=32;x++){const rr=Math.hypot(x,y);if(rr<rLo||rr>rHi)continue;const t=Math.atan2(y,x),k=(t-s0)/(s1-s0);if(k<0||k>1)continue;const edge=rr>26?1.25:rr>20?1:.55,trail=k*k*(.45+.55*k);g2.globalAlpha=Math.min(1,trail*edge*pow*(.4+.6*(rr-rLo)/(rHi-rLo)));pp(hx+x,hy+y,rr>27?'#ffffff':rr>22?'#d0e4ff':'#6a88c8')}g2.globalAlpha=1}
   g2.setTransform(1,0,0,1,0,0)}o.hd=1;o.ow=32;o.bob=y0;return o}
+ // Anim 2 pose builders — windup / contact / follow. Bob values match prior frames.
+ function heirAtkPose(wep,phase,dir){const low=dir==='low',up=dir==='up',sw=low?[120,95,80][phase]:up?[-100,-20,40][phase]:[-150,5,50][phase];
+  const base={sword:sw,cw:phase+(low?0:1),bob:low?3:phase===0?1:0};
+  if(low){base.tuck=1;base.leg=phase===0?[2,-2,1,0]:phase===1?[5,-4,2,1]:[3,-3,1,0];base.cs=phase===0?2:phase===1?5:6;base.lean=phase===0?-1:phase===1?2:1;base.raise=phase===0?1:0;if(phase)base.smear=[150,sw];if(phase===1)base.smearPow=1.55;return base}
+  // shared contact / follow-through commit for side & up
+  if(phase===1){Object.assign(base,{leg:[5,-4,2,0],cs:5,lean:up?1:3,raise:up?2:0,plume:1,smear:up?[-100,-20]:[-150,5],smearPow:1.6});return base}
+  if(phase===2){Object.assign(base,{leg:[4,-3,1,0],cs:6,lean:up?0:2,raise:0,plume:1,smear:up?[-40,40]:[-60,50],smearPow:1.15});return base}
+  // phase 0 — weapon-family anticipation (distinct silhouettes)
+  const W={
+   sword:{raise:3,lean:-2,cs:1,leg:[1,-1,0,0],plume:0,sword:-155},
+   gs:{raise:6,lean:-3,cs:.5,leg:[0,2,0,1],plume:-1,sword:-170},
+   ugs:{raise:4,lean:-4,cs:0,leg:[-3,4,1,0],plume:0,sword:-175},
+   axe:{raise:6,lean:-3,cs:1,leg:[2,-2,1,0],plume:0,sword:-175},
+   halb:{raise:-1,lean:2,cs:3,leg:[4,-3,2,0],plume:1,sword:-40},
+   spear:{raise:1,lean:-2,cs:1,leg:[-2,2,0,1],plume:0,sword:-20},
+   bow:{raise:2,lean:-1,cs:1,leg:[1,-1,0,0],plume:0}
+  }[wep]||{raise:3,lean:-2,cs:1,leg:[1,-1,0,0]};
+  return Object.assign(base,W)}
+ function heirThrustPose(phase){return[{nosword:1,nohand:1,bob:0,cs:2,cw:0,lean:-3,raise:2,leg:[-3,3,1,0],sword:0,plume:0},{nosword:1,nohand:1,bob:0,cs:5,cw:2,lean:4,raise:0,leg:[5,-3,2,0],sword:0,plume:1},{nosword:1,nohand:1,bob:0,cs:6,cw:3,lean:2,raise:0,leg:[3,-2,1,0],sword:0,plume:1}][phase]}
+ function heirSweepPose(phase){return[{nosword:1,nohand:1,bob:5,cs:2,leg:[3,-3,1,0],tuck:1,cw:0,lean:-2,raise:-1,sword:0},{nosword:1,nohand:1,bob:5,cs:5,leg:[5,-4,2,1],tuck:1,cw:2,lean:3,raise:0,sword:0,plume:1},{nosword:1,nohand:1,bob:5,cs:6,leg:[4,-4,2,0],tuck:1,cw:3,lean:1,raise:0,sword:0,plume:1}][phase]}
+ function heirBowDrawPose(full){return{nosword:1,nohand:1,bob:0,cs:full?3:2,cw:1,lean:full?-2:-1,raise:full?4:3,leg:[3,-2,1,0],sword:0,plume:full?1:0}}
+ // expose for heirSet (defined earlier; HSET cleared below)
+ globalThis.heirAtkPose=heirAtkPose;globalThis.heirThrustPose=heirThrustPose;globalThis.heirSweepPose=heirSweepPose;globalThis.heirBowDrawPose=heirBowDrawPose;
  // rebuild heir frames
  {const run=[];for(let i=0;i<8;i++)run.push(knight2(knightRunOpts(i)));
   const idle=[0,1,2,3].map(i=>knight2({bob:i==1||i==2?1:0,cw:i*.5,cs:i%2?.5:0}));
-  const atk=[knight2({sword:-150,cs:1,bob:1,cw:1}),knight2({sword:5,cs:2,leg:[2,-2,0,0],cw:2,smear:[-150,5]}),knight2({sword:50,cs:3,leg:[2,-2,0,0],cw:3,smear:[-60,50]})];
-  const low=[120,95,80].map((sw,i)=>knight2({sword:sw,bob:3,cs:3,leg:[3,-3,1,0],tuck:1,cw:i,smear:i?[150,sw]:null}));
+  const mkAtk=(wep,dir)=>[0,1,2].map(ph=>knight2(heirAtkPose(wep,ph,dir)));
+  const atk=mkAtk('sword','side'),low=mkAtk('sword','low');
   const hurt=[flash(knight2({sword:40,bob:-1,cs:3,plume:2,cw:2,glow:0}),'#ffffff',.55),flash(knight2({sword:40,bob:-1,cs:3,plume:2,cw:2.5}),'#ff3030',.45)];
   const death=[0,1,2,3].map(i=>{const k=knight2({sword:60+i*25,bob:3+i*3,cs:3,tuck:i>0,leg:[0,0,i,i],cw:i,glow:i<3?1:0});if(i<3)return k;const n=cvs(64),gg=n.getContext('2d');gg.imageSmoothingEnabled=false;gg.translate(32,52);gg.rotate(-1.2);gg.drawImage(k,-32,-40);n.hd=1;n.ow=32;return n});
-  SPF.bk={idle,run,jump:[knight2({tuck:1,cs:-1,sword:-85,plume:-1,cw:1})],fall:[knight2({cs:3,plume:2,sword:-30,leg:[-1,1,1,0],cw:2})],atk,low,thrust:[knight2({nosword:1,nohand:1,bob:0,cs:0,cw:0,leg:[2,-1,0,1],sword:0})],sweep:[knight2({nosword:1,nohand:1,bob:5,cs:3,leg:[4,-4,2,0],tuck:1,cw:1,sword:0})],hurt,death};
+  const thrust=[0,1,2].map(ph=>knight2(heirThrustPose(ph))),sweep=[0,1,2].map(ph=>knight2(heirSweepPose(ph)));
+  const bow=[knight2(heirBowDrawPose(0)),knight2(heirBowDrawPose(1))];
+  SPF.bk={idle,run,jump:[knight2({tuck:1,cs:-1,sword:-85,plume:-1,cw:1})],fall:[knight2({cs:3,plume:2,sword:-30,leg:[-1,1,1,0],cw:2})],atk,low,thrust,sweep,bow,hurt,death};
+  for(const w of['sword','gs','ugs','axe','halb','spear']){SPF.bk['atk_'+w]=mkAtk(w,'side');SPF.bk['low_'+w]=mkAtk(w,'low');SPF.bk['atkup_'+w]=mkAtk(w,'up')}
   SP.bk=idle[0];SP.bk2=run[0];SPF.pal={idle:idle.map(paladinize),atk:atk.map(paladinize),hurt:[paladinize(SPF.bk.fall[0])]};for(const k in SPF.pal)SPF.pal[k].forEach(c=>{c.hd=1;c.ow=32})}
  for(const k in HSET)delete HSET[k];
 
