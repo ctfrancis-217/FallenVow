@@ -2432,7 +2432,7 @@ function framesLive(set){const im=set&&set.idle&&set.idle[0];return !!(im&&typeo
 function knightFrames(){if(!framesLive(P.hbset))P.hbset=heirSet(P.heir,1);return P.hbset}
 function heirSet(h,bare){const named=!!(h&&h.name),i=named?hhash(h.name)%HPAL.length:0,key=bare?'b'+i:i;if(!bare&&(!named||i==0))return SPF.bk;if(HSET[key])return HSET[key];const pal=HPAL[i],sv={...KP};
  if(i){[KP.a0,KP.a1,KP.a2,KP.a3,KP.a4,KP.a5]=pal.a;[KP.c0,KP.c1,KP.c2,KP.c3,KP.c4]=pal.c;KP._pl=pal.pl}
- const B=SPF.bk;const mk=o=>knight2(Object.assign({},o,bare?{nosword:1}:{}));const run=[];for(let k=0;k<8;k++)run.push(mk(knightRunOpts(k)))
+ const B=SPF.bk;const mk=o=>{const im=knight2(Object.assign({},o,bare?{nosword:1}:{}));return typeof uncrop==='function'?uncrop(im,2,{skipB:1}):im};const run=[];for(let k=0;k<8;k++)run.push(mk(knightRunOpts(k)))
  const pose=typeof heirAtkPose==='function'?heirAtkPose:null,mkAtk=(wep,dir)=>pose?[0,1,2].map(ph=>mk(pose(wep,ph,dir))):[mk({sword:-150,cs:1,bob:1,cw:1}),mk({sword:5,cs:2,leg:[2,-2,0,0],cw:2,smear:[-150,5]}),mk({sword:50,cs:3,leg:[2,-2,0,0],cw:3,smear:[-60,50]})];
  const set={idle:[0,1,2,3].map(k=>mk({bob:k==1||k==2?1:0,cw:k*.5,cs:k%2?.5:0})),run,jump:[mk({tuck:1,cs:-1,sword:-85,plume:-1,cw:1})],fall:[mk({cs:3,plume:2,sword:-30,leg:[-1,1,1,0],cw:2})],
   atk:mkAtk('sword','side'),low:mkAtk('sword','low'),
@@ -3415,6 +3415,11 @@ const TRAP=(function(){
   r(tx,33+y0,20,2,K.g0);r(tx,33+y0,20,1,K.g1);r(tx+8,33+y0,4,2,K.g2);for(let i=0;i<3;i++){plate(tx+1+i*6,35+y0,6,3,K.a1,K.a3,K.a0);rivet(tx+3+i*6,36+y0)}
   plate(pxF,19+y0-(rs>2?1:0),6,6,K.a1,K.a3,K.a0);plate(pxN,17+y0-rs,10,5,K.a2,K.a5,K.a0);plate(pxN+1,21+y0-Math.floor(rs*.5),9,4,K.a2,K.a3,K.a0);p(pxN,17+y0-rs,K.a5);p(pxN+2,19+y0-rs,K.g1);p(pxN+6,19+y0-rs,K.g1);rivet(pxN+2,18+y0-rs);rivet(pxF+2,20+y0);
   if(rs>=3){plate(pxF-1,12+y0-Math.min(6,rs),5,8,K.a2,K.a4,K.a0);plate(pxF,8+y0-Math.min(8,rs),6,6,K.a2,K.a5,K.a0);rivet(pxF+2,10+y0-Math.min(8,rs))}
+  // UGS heave: rear arm + blade mass clearly outside the torso (kept 2px inside canvas)
+  if(f.heave){const hyH=18+y0;plate(pxF-10,hyH-2,9,8,K.a1,K.a3,K.a0);plate(pxF-14,hyH+2,8,6,K.a2,K.a4,K.a0);rivet(pxF-8,hyH);
+   line(pxF-12,hyH+4,pxF-18,hyH+18,K.st0,4);line(pxF-12,hyH+4,pxF-17,hyH+17,K.st1,2);p(pxF-18,hyH+18,K.st2);r(pxF-14,hyH+2,3,3,K.g1)}
+  // Spear pull: rear arm stretched far back, body coiled
+  if(f.pull){plate(pxF-12,22+y0,11,5,K.a2,K.a4,K.a0);plate(pxF-16,21+y0,6,6,K.a2,K.a5,K.a0);rivet(pxF-14,23+y0);p(pxF-15,22+y0,K.a5)}
   plate(hx0,4+y0,18,17,K.a2,K.a5,K.a0);r(hx0+1,5+y0,4,13,K.a3);r(hx0+1,5+y0,1,12,K.a5);r(hx0+8,4+y0,2,6,K.a4);r(hx0+2,4+y0,12,1,K.a5);p(hx0+3,5+y0,K.a5);p(hx0+16,6+y0,K.a1);
   r(hx0+5,11+y0,13,4,K.o);r(hx0+6,12+y0,11,2,K.r1);r(hx0+6,12+y0,11,1,K.r2);p(hx0+16,12+y0,'#ffffff');p(hx0+17,13+y0,K.r0);
   if(f.glow!==0){g.globalAlpha=.28;r(hx0+4,10+y0,16,6,K.r1);g.globalAlpha=1}
@@ -3426,41 +3431,43 @@ const TRAP=(function(){
   if(!f.nosword){line(hx+ca*5,hy+sa*5,hx+ca*27,hy+sa*27,K.st0,3);line(hx+ca*5,hy+sa*5,hx+ca*26,hy+sa*26,K.st1,2);line(hx+ca*6-sa*.5,hy+sa*6+ca*.5,hx+ca*24-sa*.5,hy+sa*24+ca*.5,K.st2);p(hx+ca*27,hy+sa*27,K.st2);
    line(hx+ca*5+sa*5,hy+sa*5-ca*5,hx+ca*5-sa*5,hy+sa*5+ca*5,K.g1,2);p(hx+ca*5+sa*5,hy+sa*5-ca*5,K.g2);line(hx,hy,hx+ca*4,hy+sa*4,'#5a321a',2);r(hx-ca*2-1,hy-sa*2-1,3,3,K.g1);p(hx-ca*2,hy-sa*2,K.g2)}
   const o=outline(c);{const g2=o.getContext('2d');g2.setTransform(1,0,0,1,8,14);const{p:pp}=PX(g2);
-  if(f.smear){const[s0,s1]=f.smear.map(d=>d*Math.PI/180),pow=f.smearPow||1.35,rLo=11,rHi=31;for(let y=-32;y<=32;y++)for(let x=-32;x<=32;x++){const rr=Math.hypot(x,y);if(rr<rLo||rr>rHi)continue;const t=Math.atan2(y,x),k=(t-s0)/(s1-s0);if(k<0||k>1)continue;const edge=rr>26?1.25:rr>20?1:.55,trail=k*k*(.45+.55*k);g2.globalAlpha=Math.min(1,trail*edge*pow*(.4+.6*(rr-rLo)/(rHi-rLo)));pp(hx+x,hy+y,rr>27?'#ffffff':rr>22?'#d0e4ff':'#6a88c8')}g2.globalAlpha=1}
+  // smear kept off canvas L/R/T edges (local + translate map); uncrop cleans residual hits
+  if(f.smear){const[s0,s1]=f.smear.map(d=>d*Math.PI/180),pow=f.smearPow||1.35,rLo=11,rHi=28;for(let y=-30;y<=30;y++)for(let x=-30;x<=30;x++){const rr=Math.hypot(x,y);if(rr<rLo||rr>rHi)continue;const t=Math.atan2(y,x),k=(t-s0)/(s1-s0);if(k<0||k>1)continue;const cx=8+hx+x,cy=14+hy+y;if(cx<2||cx>61||cy<2)continue;const edge=rr>25?1.25:rr>19?1:.55,trail=k*k*(.45+.55*k);g2.globalAlpha=Math.min(1,trail*edge*pow*(.4+.6*(rr-rLo)/(rHi-rLo)));pp(hx+x,hy+y,rr>26?'#ffffff':rr>21?'#d0e4ff':'#6a88c8')}g2.globalAlpha=1}
   g2.setTransform(1,0,0,1,0,0)}o.hd=1;o.ow=32;o.bob=y0;return o}
  // Anim 2 pose builders — windup / contact / follow. Bob values match prior frames.
  function heirAtkPose(wep,phase,dir){const low=dir==='low',up=dir==='up',sw=low?[120,95,80][phase]:up?[-100,-20,40][phase]:[-150,5,50][phase];
   const base={sword:sw,cw:phase+(low?0:1),bob:low?3:phase===0?1:0};
   if(low){base.tuck=1;base.leg=phase===0?[2,-2,1,0]:phase===1?[5,-4,2,1]:[3,-3,1,0];base.cs=phase===0?2:phase===1?5:6;base.lean=phase===0?-1:phase===1?2:1;base.raise=phase===0?1:0;if(phase)base.smear=[150,sw];if(phase===1)base.smearPow=1.55;return base}
   // shared contact / follow-through commit for side & up
-  if(phase===1){Object.assign(base,{leg:[5,-4,2,0],cs:5,lean:up?1:3,raise:up?2:0,plume:1,smear:up?[-100,-20]:[-150,5],smearPow:1.6});return base}
-  if(phase===2){Object.assign(base,{leg:[4,-3,1,0],cs:6,lean:up?0:2,raise:0,plume:1,smear:up?[-40,40]:[-60,50],smearPow:1.15});return base}
-  // phase 0 — weapon-family anticipation (distinct silhouettes)
+  if(phase===1){Object.assign(base,{leg:[5,-4,2,0],cs:5,lean:up?1:3,raise:up?2:0,plume:1,smear:up?[-100,-20]:[-150,5],smearPow:1.6});if(wep==='ugs')Object.assign(base,{leg:[6,-4,2,0],lean:4,cs:6});if(wep==='spear')Object.assign(base,{leg:[6,-4,2,0],lean:5,cs:6,pull:0});return base}
+  if(phase===2){Object.assign(base,{leg:[4,-3,1,0],cs:6,lean:up?0:2,raise:0,plume:1,smear:up?[-40,40]:[-60,50],smearPow:1.15});if(wep==='ugs')Object.assign(base,{leg:[5,-3,1,0],lean:3,cs:7});if(wep==='spear')Object.assign(base,{leg:[5,-3,1,0],lean:3,cs:7});return base}
+  // phase 0 — weapon-family anticipation (UGS/spear pushed hard for gameplay zoom)
   const W={
    sword:{raise:3,lean:-2,cs:1,leg:[1,-1,0,0],plume:0,sword:-155},
    gs:{raise:6,lean:-3,cs:.5,leg:[0,2,0,1],plume:-1,sword:-170},
-   ugs:{raise:4,lean:-4,cs:0,leg:[-3,4,1,0],plume:0,sword:-175},
+   ugs:{raise:6,lean:-6,cs:-1,leg:[-4,5,2,0],plume:0,sword:150,heave:1},
    axe:{raise:6,lean:-3,cs:1,leg:[2,-2,1,0],plume:0,sword:-175},
    halb:{raise:-1,lean:2,cs:3,leg:[4,-3,2,0],plume:1,sword:-40},
-   spear:{raise:1,lean:-2,cs:1,leg:[-2,2,0,1],plume:0,sword:-20},
+   spear:{raise:2,lean:-4,cs:1,leg:[-4,4,1,0],plume:0,sword:-20,pull:1},
    bow:{raise:2,lean:-1,cs:1,leg:[1,-1,0,0],plume:0}
   }[wep]||{raise:3,lean:-2,cs:1,leg:[1,-1,0,0]};
   return Object.assign(base,W)}
- function heirThrustPose(phase){return[{nosword:1,nohand:1,bob:0,cs:2,cw:0,lean:-3,raise:2,leg:[-3,3,1,0],sword:0,plume:0},{nosword:1,nohand:1,bob:0,cs:5,cw:2,lean:4,raise:0,leg:[5,-3,2,0],sword:0,plume:1},{nosword:1,nohand:1,bob:0,cs:6,cw:3,lean:2,raise:0,leg:[3,-2,1,0],sword:0,plume:1}][phase]}
+ function heirThrustPose(phase){return[{nosword:1,nohand:1,bob:0,cs:2,cw:0,lean:-5,raise:3,leg:[-4,4,2,0],sword:0,plume:0,pull:1},{nosword:1,nohand:1,bob:0,cs:6,cw:2,lean:5,raise:0,leg:[6,-4,2,0],sword:0,plume:1},{nosword:1,nohand:1,bob:0,cs:7,cw:3,lean:3,raise:0,leg:[4,-3,1,0],sword:0,plume:1}][phase]}
  function heirSweepPose(phase){return[{nosword:1,nohand:1,bob:5,cs:2,leg:[3,-3,1,0],tuck:1,cw:0,lean:-2,raise:-1,sword:0},{nosword:1,nohand:1,bob:5,cs:5,leg:[5,-4,2,1],tuck:1,cw:2,lean:3,raise:0,sword:0,plume:1},{nosword:1,nohand:1,bob:5,cs:6,leg:[4,-4,2,0],tuck:1,cw:3,lean:1,raise:0,sword:0,plume:1}][phase]}
  function heirBowDrawPose(full){return{nosword:1,nohand:1,bob:0,cs:full?3:2,cw:1,lean:full?-2:-1,raise:full?4:3,leg:[3,-2,1,0],sword:0,plume:full?1:0}}
  // expose for heirSet (defined earlier; HSET cleared below)
  globalThis.heirAtkPose=heirAtkPose;globalThis.heirThrustPose=heirThrustPose;globalThis.heirSweepPose=heirSweepPose;globalThis.heirBowDrawPose=heirBowDrawPose;
- // rebuild heir frames
- {const run=[];for(let i=0;i<8;i++)run.push(knight2(knightRunOpts(i)));
-  const idle=[0,1,2,3].map(i=>knight2({bob:i==1||i==2?1:0,cw:i*.5,cs:i%2?.5:0}));
-  const mkAtk=(wep,dir)=>[0,1,2].map(ph=>knight2(heirAtkPose(wep,ph,dir)));
+ // rebuild heir frames (clip-safe via uncrop; walk at end of art pass also covers SPF.bk)
+ {const safe=im=>uncrop(im,2,{skipB:1});
+  const run=[];for(let i=0;i<8;i++)run.push(safe(knight2(knightRunOpts(i))));
+  const idle=[0,1,2,3].map(i=>safe(knight2({bob:i==1||i==2?1:0,cw:i*.5,cs:i%2?.5:0})));
+  const mkAtk=(wep,dir)=>[0,1,2].map(ph=>safe(knight2(heirAtkPose(wep,ph,dir))));
   const atk=mkAtk('sword','side'),low=mkAtk('sword','low');
-  const hurt=[flash(knight2({sword:40,bob:-1,cs:3,plume:2,cw:2,glow:0}),'#ffffff',.55),flash(knight2({sword:40,bob:-1,cs:3,plume:2,cw:2.5}),'#ff3030',.45)];
-  const death=[0,1,2,3].map(i=>{const k=knight2({sword:60+i*25,bob:3+i*3,cs:3,tuck:i>0,leg:[0,0,i,i],cw:i,glow:i<3?1:0});if(i<3)return k;const n=cvs(64),gg=n.getContext('2d');gg.imageSmoothingEnabled=false;gg.translate(32,52);gg.rotate(-1.2);gg.drawImage(k,-32,-40);n.hd=1;n.ow=32;return n});
-  const thrust=[0,1,2].map(ph=>knight2(heirThrustPose(ph))),sweep=[0,1,2].map(ph=>knight2(heirSweepPose(ph)));
-  const bow=[knight2(heirBowDrawPose(0)),knight2(heirBowDrawPose(1))];
-  SPF.bk={idle,run,jump:[knight2({tuck:1,cs:-1,sword:-85,plume:-1,cw:1})],fall:[knight2({cs:3,plume:2,sword:-30,leg:[-1,1,1,0],cw:2})],atk,low,thrust,sweep,bow,hurt,death};
+  const hurt=[flash(safe(knight2({sword:40,bob:-1,cs:3,plume:2,cw:2,glow:0})),'#ffffff',.55),flash(safe(knight2({sword:40,bob:-1,cs:3,plume:2,cw:2.5})),'#ff3030',.45)];
+  const death=[0,1,2,3].map(i=>{const k=safe(knight2({sword:60+i*25,bob:3+i*3,cs:3,tuck:i>0,leg:[0,0,i,i],cw:i,glow:i<3?1:0}));if(i<3)return k;const n=cvs(64),gg=n.getContext('2d');gg.imageSmoothingEnabled=false;gg.translate(32,52);gg.rotate(-1.2);gg.drawImage(k,-32,-40);n.hd=1;n.ow=32;return safe(n)});
+  const thrust=[0,1,2].map(ph=>safe(knight2(heirThrustPose(ph)))),sweep=[0,1,2].map(ph=>safe(knight2(heirSweepPose(ph))));
+  const bow=[safe(knight2(heirBowDrawPose(0))),safe(knight2(heirBowDrawPose(1)))];
+  SPF.bk={idle,run,jump:[safe(knight2({tuck:1,cs:-1,sword:-85,plume:-1,cw:1}))],fall:[safe(knight2({cs:3,plume:2,sword:-30,leg:[-1,1,1,0],cw:2}))],atk,low,thrust,sweep,bow,hurt,death};
   for(const w of['sword','gs','ugs','axe','halb','spear']){SPF.bk['atk_'+w]=mkAtk(w,'side');SPF.bk['low_'+w]=mkAtk(w,'low');SPF.bk['atkup_'+w]=mkAtk(w,'up')}
   SP.bk=idle[0];SP.bk2=run[0];SPF.pal={idle:idle.map(paladinize),atk:atk.map(paladinize),hurt:[paladinize(SPF.bk.fall[0])]};for(const k in SPF.pal)SPF.pal[k].forEach(c=>{c.hd=1;c.ow=32})}
  for(const k in HSET)delete HSET[k];
