@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-11-30-anim-hurt-death';
+const BUILD='2026-11-30-anim-secondary-v2';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -1083,7 +1083,9 @@ function drawLevel(){const vw=VW/Z,vh=VH/Z,LW=L.w*8,LH=L.h*8;const ck=1-Math.pow
  cx.globalCompositeOperation='source-over';for(const s of L.shots.concat(L.pshots)){if(s.s=='axe'){cx.save();cx.translate(X(s.x+3),Y(s.y+3));cx.rotate(tick*.4);cx.drawImage(SP.axe,-4*Z,-4*Z,8*Z,8*Z);cx.restore()}else if(s.s=='arrow'){cx.save();cx.translate(X(s.x+4),Y(s.y+4));cx.rotate(Math.atan2(s.vy||0,s.vx||1));cx.drawImage(SP.arrow,-4*Z,-4*Z,8*Z,8*Z);cx.restore()}else spr(SP[s.s],s.x-1,s.y-1,8,s.vx<0)}
  const ds=P.ds;if(P.hp>0&&!(P.inv>0&&tick%6<3&&P.blockT<=0)){const FR=P.ch.s=='bk'?knightFrames():SPF[P.ch.s],wid=P.wep||'sword',spNow=QW().kind=='thrust'&&P.atkT>0?spearPose():null,sweep=spNow&&spNow.crouch&&(FR.sweep||FR.thrust),thrusting=!sweep&&spNow&&FR.thrust,bowing=QW().kind=='bow'&&(P.bowC>0||P.bowSnap>0)&&FR.bow,st=P.kbT>0?'hurt':sweep?'sweep':thrusting?'thrust':bowing?'bow':P.atkT>0?(P.atkDir=='low'&&(FR['low_'+wid]||FR.low)?'low':P.atkDir=='up'&&FR['atkup_'+wid]?'atkup':'atk'):!P.ground?(P.vy<0?'jump':'fall'):Math.abs(P.vx)>.3?'run':'idle',arr=(st=='atk'&&FR['atk_'+wid])||(st=='low'&&FR['low_'+wid])||(st=='atkup'&&FR['atkup_'+wid])||FR[st]||FR.idle,lenA=P.mvLen||MV.atkT,fi=st=='bow'?((P.bowC||0)>=36||(P.bowSnap>0)?Math.min(arr.length-1,1):0):(st=='thrust'||st=='sweep'||st=='atk'||st=='low'||st=='atkup')?Math.max(0,Math.min(arr.length-1,Math.floor((lenA-P.atkT)/(4*lenA/MV.atkT)))):st=='run'?runFrame(arr.length):Math.floor(tick/30)%arr.length;
   for(const t of P.trail||[]){cx.globalAlpha=t.a;cx.globalCompositeOperation='lighter';const im=FR.ghost||(FR.ghost=tint(FR.run[1],'#b05ae0',.7)),tsz=20*ds*sprScale(im);spr(im,t.x+P.w/2-tsz/2,t.y+P.h-tsz+ds*1.25,tsz,t.f<0,t.a);cx.globalCompositeOperation='source-over'}
-  const im=arr[fi]||arr[0],sz=20*ds*sprScale(im),sx=P.sx||1,sy=P.sy||1,w=sz*sx,h=sz*sy,spL=spearPose(),fx=P.x+P.w/2+(spL?spL.lunge*(P.face||1):0),fy=P.y+P.h+ds*1.25;P._hb=im.bob||0;if(P.face<0){cx.save();cx.translate(X(fx+w/2),Y(fy-h));cx.scale(-1,1);cx.drawImage(im,0,0,w*Z,h*Z);cx.restore()}else cx.drawImage(im,X(fx-w/2),Y(fy-h),w*Z,h*Z)}
+  const im0=arr[fi]||arr[0],im=typeof heirLagImg==='function'?heirLagImg(im0,st,fi):im0,sz=20*ds*sprScale(im),vs=typeof heirVisScale==='function'?heirVisScale():{sx:P.sx||1,sy:P.sy||1},spL=spearPose(),fx=P.x+P.w/2+(spL?spL.lunge*(P.face||1):0),fy=P.y+P.h+ds*1.25;P._hb=im.bob||0;
+  // Anim 5: squash at draw time around the feet anchor — never mutates P.w/P.h or hitboxes (handWorld still uses P.sx/P.sy).
+  {const px=X(fx),py=Y(fy);cx.save();cx.translate(px,py);if(P.face<0)cx.scale(-1,1);cx.scale(vs.sx,vs.sy);cx.drawImage(im,-sz/2*Z,-sz*Z,sz*Z,sz*Z);cx.restore()}}
  if(P.blockT>0){cx.globalCompositeOperation='lighter';glow(X(P.x+P.w/2),Y(P.y+P.h/2),22*Z,'rgba(106,42,154,.6)');cx.strokeStyle='#c890ff';cx.lineWidth=Z;cx.beginPath();cx.arc(X(P.x+P.w/2),Y(P.y+P.h/2),(12+Math.sin(tick/3))*Z,0,7);cx.stroke();cx.globalCompositeOperation='source-over'}
  if(P.parryT>0){const k=P.parryT/12,px=X(P.x+P.w/2),py=Y(P.y+P.h/2);cx.strokeStyle=tick%4<2?'#fff6c0':'#ffd24a';cx.lineWidth=Z*2.4;cx.beginPath();cx.arc(px,py,(15+Math.sin(tick/2)*1.5)*Z,-Math.PI/2,-Math.PI/2+Math.max(.15,k)*Math.PI*2);cx.stroke();cx.fillStyle='#fff6c0';cx.font=`bold ${Math.max(10,Z*3)}px "Courier New",monospace`;cx.textAlign='center';cx.fillText('PARRY',px,py-(18*Z))}
  if(QW().kind!='thrust'&&wepHitActive()&&P.atkDir=='low'){const b=swordBox(),win=wepActiveWin(),k=win?Math.max(0,Math.min(1,(win.u-win.lo)/Math.max(.001,win.hi-win.lo))):(1-P.atkT/(P.mvLen||14)),dir=P.face,x0=X(P.x+P.w/2),gy=Y(P.y+P.h-2),len=b.w*Z;cx.globalCompositeOperation='lighter';glow(X(b.x+b.w/2),gy,len*.5,'rgba(176,90,224,.35)');for(const[lw,col]of[[Z*5,'rgba(106,42,154,.7)'],[Z*3,'#e0a0ff'],[Z*1.2,'#ffffff']]){cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();cx.ellipse(x0,gy,len*.85,4*Z,0,dir>0?-.35:Math.PI-.35+.0,dir>0?-.35+Math.PI*.9*k:Math.PI-.35+Math.PI*.9*k,false);cx.stroke()}for(let i=0;i<3;i++)L.parts.push({x:b.x+(dir>0?b.w*k:b.w*(1-k)),y:P.y+P.h-1,vx:dir*(.3+Math.random()*.5),vy:-Math.random()*.8,life:10,c:'#e0a0ff'});cx.globalCompositeOperation='source-over'}
@@ -1406,6 +1408,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+ {id:'animsec',date:'Nov 30, 2026',t:'Secondary motion and squash',d:'The heir\u2019s cape and plume, plus enemy and boss wings, capes and plumes, now lag behind movement and settle with a short overshoot. Held weapons sway slightly when idle or walking and trail on direction changes \u2014 snap-to-pixel, no smooth tween. Contact hits, landings, slams, and pogo bounces get a readable 1\u20132 frame posed squash or stretch for the heir and for slamming foes, drawn as sprite scale around the feet via the existing begin() path (never changing w/h, hitboxes, or physics). Lag locomotion frames reuse the heir\u2019s exact HPAL cape/plume/armor indices (same as main) so colors stay dark 16-bit, never bright magenta. Frames still pad outward via uncrop/baseW/sprScale. Collision, POGO_VY, timing, damage, the 60f parry stun, and saves are unchanged.'},
  {id:'animhurt',date:'Nov 30, 2026',t:'Hurt and death frames',d:'Elites, bosses (Demon Lord all phases, Imp Warlord, Lich, Dragon King, and wing masters), and heavy regulars (Orc Warlord, Demon Brute, Drake Knight, Death Knight, Winged Fiend) now flash a readable 1–2 frame recoil pose on hit within the existing hurt window, and play a short kneel-and-dissolve corpse effect on death with ash/ember motes in the dark palette. Bosses stay immune to stagger — hurt is visual only. Death frames are draw-only ghosts that never delay loot, room-clear, doors, or boss-defeat flow. Frames pad outward via uncrop/baseW/sprScale (never shrink). Hitboxes, w/h/sc, HP, damage, timing, AI, stagger rules, the 60f parry stun, loot, and saves are unchanged.'},
  {id:'animenemy',date:'Nov 30, 2026',t:'Enemy wind-up and strike frames',d:'Regular enemies now hold bold attack anticipation, then a fast strike pose, during their existing telegraph and attack windows: Hellspawn Imp, Undead Knight, Orc Warlord, Winged Fiend, Demon Brute, Drake Knight, Hellfire Imp Archer and Skeletal Bone Archer (draw then loose), plus elite Brute/Death Knight/Drake Knight. Each move gets at least two wind-up frames and one strike frame with big silhouette reads at gameplay zoom — weapon cocked outside the body, lean or crouch, then an extended hit. Elite Brute slam/charge, Death Knight charge, and Drake Knight slam/charge keep their Anim 1 telegraph poses and gain strike frames; other elite attacks get new wind-ups and strikes. Frames pad outward via uncrop/baseW/sprScale (never shrink) so on-screen size matches main. Hitboxes, enemy w/h/sc, damage, HP, attack timing, telegraph lengths, projectile spawn timing, the 60f parry stun, boss poses, heir art, and saves are unchanged.'},
  {id:'animheir',date:'Nov 30, 2026',t:'Heir attacks commit the whole body',d:'Black Knight and heir swings now wind up, contact, and follow through with a full-body commit: a step or lunge, torso lean, and cape thrown behind, plus a cleaner contact slash smear. Each weapon family has its own anticipation — sword shoulder cock, greatsword two-hand raise, Ultra Greatsword heave-back with the blade outside the body, axe overhead coil, halberd low-guard sweep back, spear deep pull-then-lunge, and bow nock-and-draw with an arrow glint at full draw. Up, low, aerial, thrust, and sweep share the same committed frames where they use them. Frames pad outward (never shrink) and draw through baseW/sprScale so on-screen size matches main; clip-safe facing either way. Hitboxes, weapon grip alignment, reach, MV.atkT/atk lengths, hit timing, bow Perfect Release (0.9 to under 1.0), parry stun, damage, crits, boss HP, and saves are unchanged.'},
@@ -4208,5 +4211,141 @@ function telePoseImg(e){
  if(striking||laserWarn){return set[Math.min(set.length-1,2)]}
  return null;
 }
+
+// ---------- ANIM 5: secondary motion (lag/follow-through) + posed squash/stretch ----------
+// Draw-only. Snaps to the pixel grid. Improves EANIM.begin(); never changes w/h, hitboxes, physics, POGO_VY, timing, or damage.
+(function(){
+ const snap=v=>Math.round(v*16)/16;
+ const WINGED=new Set(['fiend','bat','wyvern','demon','dragon','gking']);
+ const CAPED=new Set(['orc','brute','dknight','drakek','skel','gking','demon','lich']);
+ const LAG_CACHE=new Map();
+ // Match heirSet palette exactly — never rebuild lag frames under default purple KP when the heir uses HPAL.
+ function heirPalIdx(h){if(!h||!h.name)return 0;return hhash(h.name)%HPAL.length}
+ function withHeirPal(fn){const i=heirPalIdx(P&&P.heir),sv={...KP};if(i){const pal=HPAL[i];[KP.a0,KP.a1,KP.a2,KP.a3,KP.a4,KP.a5]=pal.a;[KP.c0,KP.c1,KP.c2,KP.c3,KP.c4]=pal.c;KP._pl=pal.pl}
+  try{return fn(i)}finally{Object.assign(KP,sv);delete KP._pl}}
+ function lagKey(o,palI){return palI+'|'+[o.cs|0,o.plume|0,o.cw||0,o.bob|0,o.sword??-65,o.tuck|0,(o.leg||[]).join(','),o.lean|0,o.raise|0,!!o.nosword,!!o.nohand].join('|')}
+ function lagKnight(opts,palI){const k=lagKey(opts,palI|0);if(LAG_CACHE.has(k))return LAG_CACHE.get(k);let im=knight2(opts);if(typeof uncrop==='function')im=uncrop(im,2,{skipB:1});LAG_CACHE.set(k,im);return im}
+ function stepLag(cur,tgt,st,key){cur=cur||0;tgt=tgt|0;const d=tgt-cur;if(d===0){st[key+'Ov']=0;return cur}const step=d>0?1:-1;
+  if(Math.abs(d)===1){if(!st[key+'Ov']){st[key+'Ov']=1;return cur+step*2}st[key+'Ov']=0;return tgt}
+  st[key+'Ov']=0;return cur+step}
+
+ // Discrete visual squash (1–2 frames). Separate from P.sx/P.sy so handWorld/hitboxes stay identical to main.
+ function setPoseSq(sx,sy,t){if(!P)return;P._poseSq={sx:snap(sx),sy:snap(sy),t:t|0}}
+ function heirVisScale(){if(P&&P._poseSq&&P._poseSq.t>0)return{sx:P._poseSq.sx,sy:P._poseSq.sy};return{sx:snap(P&&P.sx!=null?P.sx:1),sy:snap(P&&P.sy!=null?P.sy:1)}}
+ window.heirVisScale=heirVisScale;
+
+ // Cape/plume lag frames for locomotion (idle/run/jump/fall). Attack poses keep baked commit.
+ function heirStateOpts(st,fi){
+  if(st==='idle')return{bob:fi==1||fi==2?1:0,cw:fi*.5,cs:fi%2?.5:0};
+  if(st==='run')return knightRunOpts(fi&7);
+  if(st==='jump')return{tuck:1,cs:-1,sword:-85,plume:-1,cw:1};
+  if(st==='fall')return{cs:3,plume:2,sword:-30,leg:[-1,1,1,0],cw:2};
+  return null}
+ function heirLagImg(base,st,fi){
+  if(!P||!base)return base;
+  const cLag=P._cLag|0,pLag=P._pLag|0;if(!cLag&&!pLag)return base;
+  if(st!=='idle'&&st!=='run'&&st!=='jump'&&st!=='fall')return base;
+  const o=heirStateOpts(st,fi);if(!o)return base;
+  // nosword/nohand: held-weapon overlay draws the blade (same as heirSet bare=1)
+  const opts=Object.assign({},o,{cs:(o.cs||0)+cLag,plume:(o.plume||0)+pLag,nosword:1,nohand:1});
+  try{return withHeirPal(palI=>lagKnight(opts,palI))}catch(e){return base}}
+ window.heirLagImg=heirLagImg;
+ // Opaque-pixel palette of a frame (rgb keys) — used by palette-check.
+ window.framePalette=function(img){if(!img||!img.getContext)return new Set();const g=img.getContext('2d'),id=g.getImageData(0,0,img.width,img.height),s=new Set();
+  for(let i=0;i<id.data.length;i+=4){if(id.data[i+3]>0)s.add(id.data[i]+','+id.data[i+1]+','+id.data[i+2])}return s};
+ window.anim5PaletteReport=function(){const out=[];withHeirPal(palI=>{
+  for(const st of['idle','run','jump','fall']){const arr=(P&&P.hbset&&P.hbset[st])||(SPF.bk&&SPF.bk[st]);if(!arr)continue;
+   for(let fi=0;fi<arr.length;fi++){const base=arr[fi];if(!base)continue;const basePal=framePalette(base);
+    for(const[cLag,pLag]of[[1,0],[2,1],[3,2],[-1,-1]]){P._cLag=cLag;P._pLag=pLag;const im=heirLagImg(base,st,fi);if(im===base)continue;
+     const pal=framePalette(im);let neu=0;const novel=[];for(const c of pal){if(!basePal.has(c)){neu++;novel.push(c)}}
+     out.push({st,fi,cLag,pLag,palI,colors:pal.size,baseColors:basePal.size,novel:neu,novelSample:novel.slice(0,8),ok:neu===0})}}}});
+  P._cLag=0;P._pLag=0;return out};
+
+ function stepHeirSec(){
+  if(!P)return;
+  if(!P.trail)P.trail=[];
+  if(P._poseSq&&P._poseSq.t>0)P._poseSq.t--;
+  const face=P.face||1,vx=P.vx||0,ground=!!P.ground,atk=P.atkT>0||P.bowC>0;
+  if(P._faceWas!=null&&P._faceWas!==face){P._turnT=5;P._turnDir=P._faceWas}
+  P._faceWas=face;
+  let tgtC=0,tgtP=0,tgtW=0;
+  if(Math.abs(vx)>.35){tgtC=2;tgtP=1;tgtW=Math.sin((P.runA||0)*.7)*.6}
+  else if(ground&&!atk){tgtC=(tick>>5)&1;tgtP=0;tgtW=Math.sin(tick/20)*.9}
+  if(!ground){tgtC=P.vy<0?-1:3;tgtP=P.vy<0?-1:2;tgtW=vx*.4}
+  if(P._turnT>0){P._turnT--;tgtC=Math.max(tgtC,3);tgtP=Math.max(tgtP,2);tgtW-=(P._turnDir||1)*2.5}
+  // trail weapon on hard direction change of vx
+  if(P._vxWas!=null&&Math.sign(vx)&&Math.sign(P._vxWas)&&Math.sign(vx)!==Math.sign(P._vxWas)&&Math.abs(vx)>.4){P._wTrail=4;P._wTrailDir=Math.sign(P._vxWas)}
+  P._vxWas=vx;
+  if(P._wTrail>0){P._wTrail--;tgtW+=(P._wTrailDir||1)*2}
+  P._cLag=stepLag(P._cLag,tgtC,P,'_c');
+  P._pLag=stepLag(P._pLag,tgtP,P,'_p');
+  // weapon sway kept subtler; snap to quarter-units
+  const wTgt=Math.round(tgtW*2)/2;let w=P._wSway||0;const wd=wTgt-w;if(Math.abs(wd)>=.5)w+=wd>0?.5:-.5;else w=wTgt;P._wSway=w;
+ }
+
+ function stepEnemySec(e){
+  if(!e||e.hidden)return;
+  if(e._sqT>0)e._sqT--;
+  const face=e.face<0?-1:1,vx=e.vx||0;
+  if(e._faceWas!=null&&e._faceWas!==face){e._turnT=4}
+  e._faceWas=face;
+  let tgt=0;
+  if(Math.abs(vx)>.2)tgt=2;else tgt=(e.t>>4)&1;
+  if(e._turnT>0){e._turnT--;tgt=3}
+  if(!e.ground&&(e.ai==='fly'||WINGED.has(e.s)))tgt=Math.round(Math.sin(e.t/5)*2);
+  e._lag=stepLag(e._lag,tgt,e,'_l');
+  // landing squash for grounded slamming foes
+  if(e._wasG===0&&e.ground&&CAPED.has(e.s)){e._sqSx=1.14;e._sqSy=.86;e._sqT=2}
+  e._wasG=e.ground?1:0;
+ }
+
+ // Improve existing begin() — posed squash around feet, secondary lag tilt, pixel snap. No physics writes.
+ {const _begin=EANIM.begin,_phase=EANIM.phase;
+  EANIM.begin=function(e,ex,ey,sz,X,Y){
+   stepEnemySec(e);
+   const ph=_phase(e),f=e.face<0?-1:1,mov=Math.abs(e.vx||0)>.15&&e.ground&&!ph;
+   cx.save();const px=X(ex+sz/2),py=Y(ey+sz);let rot=0,sx=1,sy=1,tx=0,ty=0;
+   const lag=e._lag|0;if(lag){rot+=f*lag*.018;tx-=f*lag*.35}
+   if(mov){const w=Math.sin(e.t/4);ty=-Math.abs(w)*.8;rot+=w*.035}
+   const fly=e.ai=='fly'||e.ai=='lich'||e.ai=='demon';
+   const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+   if(ph=='wind'){const q=ease(e._pk);const kd=e._kind;rot+=-f*(kd=='slam'?.16:kd=='cast'?.06:.12)*q;sx=1+.06*q;sy=1-.08*q;tx+=-f*1.8*q;if(kd=='slam'){sy=1+.1*q;sx=1-.06*q;ty=-1.2*q}if(e.tele>0&&e.tele<5){tx+=(tick%2?.5:-.5)}}
+   else if(ph=='atk'||ph=='hold'){const q=ph=='hold'?1:ease(e._pk*1.6);const kd=e._kind;rot+=f*(kd=='slam'?.12:kd=='cast'||kd=='ring'?0:.16)*q;sx=1+.12*q;sy=1-.06*q;tx+=f*(kd=='bite'||kd=='thrust'?4:2.5)*q;
+    // discrete 1–2 frame slam contact squash (posed, not tweened)
+    if(kd=='slam'){if(ph=='atk'&&(e._pk||0)<.35){sx=1.16;sy=.84}else{sy=1-.12*q;sx=1+.1*q}}
+    if(kd=='ring'||kd=='roar'){sx=sy=1+.08*q;tx=0}if(fly&&kd!='claw'){rot*=.5}}
+   else if(ph=='rec'){const q=1-ease(e._pk);rot+=f*.06*q;sx=1+.03*q;tx+=f*1*q;
+    if(e._kind=='slam'&&q>.6){sx=1.1;sy=.9}} // settle overshoot after slam
+   // hit-contact posed squash within existing flash window
+   if(e._sqT>0){sx=e._sqSx||sx;sy=e._sqSy||sy}
+   else if(e.fl>=0&&tick-e.fl<3){sx=1.1;sy=.9}
+   sx=snap(sx);sy=snap(sy);tx=Math.round(tx*2)/2;ty=Math.round(ty*2)/2;
+   cx.translate(px+tx*Z,py+ty*Z);cx.rotate(rot);cx.scale(sx,sy);cx.translate(-px,-py);
+  }}
+
+ // Weapon sway / trail — visual only (idleWepAng + brief trail offset). Hitboxes use wepAng during atk which ignores idle.
+ {const _iw=idleWepAng;idleWepAng=function(id){const base=_iw(id);if(!P)return base;return base+(P._wSway||0)*.04}}
+
+ // Hook posed squash triggers without touching physics values (P.sx lerp / applyPogo vy stay identical).
+ {const _ap=applyPogo;applyPogo=function(){const r=_ap.apply(this,arguments);setPoseSq(.82,1.22,2);return r}}
+ {const _u=update;update=function(){
+   const wasG=P&&P.ground,pvy=P&&P.vy;
+   const r=_u.apply(this,arguments);
+   if(P&&mode==='combat'){
+    stepHeirSec();
+    // landing: keep P.sx/P.sy lerp for handWorld identity; add discrete visual pose for 1–2 frames
+    if(P.ground&&!wasG&&pvy>1.2){const k=Math.min(1,pvy/5);setPoseSq(1+.32*k,1-.28*k,2)}
+    // contact hit flash on heir when swinging connects this tick
+    if(P.atkT>0&&hitstop>0&&!(P._poseSq&&P._poseSq.t>0))setPoseSq(1.12,.9,2);
+   }
+   if(L&&L.mobs)for(const e of L.mobs){
+    if(e.fl>=0&&tick-e.fl===0&&(e._kind==='slam'||(e.st&&/slam|leap|pillars/.test(e.st)))){e._sqSx=1.16;e._sqSy=.84;e._sqT=2}
+   }
+   return r}}
+
+ // Clip report for any newly cached lag frames (optional; verify scripts call this).
+ window.anim5ClipReport=function(){const out=[];for(const[k,img]of LAG_CACHE){const r=poseClipOk(img);out.push({key:'lag:'+k,ok:r.ok,edges:r.edges,w:r.w,h:r.h,baseW:r.baseW,scale:r.scale})}return out};
+ window.anim5SizeRest=function(){if(!P)return null;const vs=heirVisScale();return{sx:vs.sx,sy:vs.sy,resting:vs.sx===1&&vs.sy===1,poseSq:!!(P._poseSq&&P._poseSq.t>0)}};
+})();
 
 </script></body></html>
