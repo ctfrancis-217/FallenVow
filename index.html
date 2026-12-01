@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-11-30-anim-npc-idle';
+const BUILD='2026-12-01-bugfix-quit-town';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -1169,7 +1169,7 @@ let modalBtns=[];
 function modal(t,body,btns,wide){$('box').classList.remove('heirc');if(mode!='combat'&&mode!='title')mode='modal';const bx=$('box'),menu=wide&&wide.menu,ov=$('ov').style;bx.dataset.menu=menu?'1':'';ov.alignItems=menu?'flex-end':'center';ov.background=menu?'transparent':'';ov.paddingBottom=menu?'7vh':'';bx.style.width=menu?'340px':wide?'min(980px,96vw)':'';bx.innerHTML=menu?`<div class="modal-body">${body}</div>`:`<h2>${t}</h2><div class="modal-body">${body}</div>`;
  const foot=document.createElement('div');foot.className='modal-foot';
  btns.forEach((b,i)=>{const e=document.createElement('button');if(b.hide)e.style.display='none';e.textContent=`${i+1}. ${b.t}`;e.disabled=!!b.dis;if(b.p)e.style.borderColor='#f2c447';e.onclick=()=>{if(!e.disabled){sfx('click');b.f()}};foot.appendChild(e)});bx.appendChild(foot);$('ov').style.display='flex';modalBtns=btns;hud()}
-function closeModal(){$('ov').style.display='none';modalBtns=[];if(mode=='modal'||mode=='title')mode=P&&MAP?'map':mode;hud()}
+function closeModal(){$('ov').style.display='none';modalBtns=[];if(mode=='modal'||mode=='title')mode=P&&MAP&&!P.dead?'map':mode;hud()}
 const isModal=()=>$('ov').style.display=='flex';
 // ---------- title / manor / heirs / charon ----------
 function title(){mode='title';P=null;applyBright(false);modal('Fallen Vow','The fallen Paladin’s cursed bloodline. Each heir storms the Demon Lord’s castle across three acts, choosing their road like a pilgrim, fighting room by room. When one falls, the next takes up the blade.<br><br>'+`Gold in the family vault: <b>${meta.gold}</b> &middot; Generation ${meta.gen} &middot; Wins ${meta.wins||0}`,
@@ -1222,8 +1222,11 @@ function settings(tab='controls',back){if(back)settingsBack=back;const tabs=`<di
   [{t:'Toggle screen shake',f:()=>{meta.shake=meta.shake===false;saveMeta();settings('display')}},{t:'Toggle fullscreen',f:()=>{toggleFS();setTimeout(()=>settings('display'),300)}},bugBtn,{t:'Back',p:1,f:()=>(settingsBack||title)()}],1)}
 function pauseMenuOld(){modal('Paused',`${P.heir.name} <small style="color:#f2a05a">(${P.traits.map(t=>TB[t].n).join(', ')||'no traits'})</small> &middot; Act ${act} &middot; ${F?F.rooms.filter(r=>r.L&&r.L.cleared).length+'/'+F.rooms.length+' rooms':''}`,[{t:'Resume',p:1,f:closeModal},{t:'Settings',f:()=>settings('controls',pauseMenu)},{t:'Abandon run (counts as death)',f:()=>{closeModal();die()}}])}
 // ---------- end of run ----------
-function endRun(won){bankCoins();clearSave();if(mode=='dead')return;mode='dead';P.dead=1;const earned=has('furnace')?0:P.gold+(won?200:0);if(has('furnace'))log('Soul Furnace: Charon takes all your gold.','#ff5a5a');meta.gold+=earned;meta.best=Math.max(meta.best||0,act);if(won)meta.wins=(meta.wins||0)+1;meta.gen++;meta.heirs=null;saveMeta();applyBright(false);
- const h=P.heir;mode='title';modal(won?'Victory!':'Thou Art Slain',(won?'The Demon Lord is dead. The vow is fulfilled; the blood of the Fallen Paladin is free.<br><br>':'<i style="color:#c890ff">The vow passes to the next of the blood...</i><br><br>')+`<b>${h.name}</b> (${h.traits.map(t=>TB[t].n).join(', ')||'no traits'})<br>Act ${act}, floor ${pos?pos.r+1:0} &middot; Level ${P.lv}<br>Kills ${run.kills} &middot; Rooms cleared ${run.rooms} &middot; Floors ${run.floors} &middot; Time ${Math.round(run.time/60)}s<br>Relics: ${P.relics.length}<br>Gold sent to the family vault: <b style="color:#ffd24a">+${earned}</b>`+almostHTML(earned),
+function endRun(won){bankCoins();clearSave();if(mode=='dead')return;mode='dead';if(P)P.dead=1;inFloor=0;const earned=has('furnace')?0:(P?P.gold:0)+(won?200:0);if(has('furnace'))log('Soul Furnace: Charon takes all your gold.','#ff5a5a');meta.gold+=earned;meta.best=Math.max(meta.best||0,act);if(won)meta.wins=(meta.wins||0)+1;meta.gen++;meta.heirs=null;saveMeta();applyBright(false);
+ const h=P&&P.heir,runSnap=run||{kills:0,rooms:0,floors:0,time:0},lv=P?P.lv:1,nRel=P&&P.relics?P.relics.length:0,traits=h&&h.traits?h.traits.map(t=>TB[t]?TB[t].n:t).filter(Boolean).join(', '):'no traits';
+ // Drop combat refs before the end modal so Return-to-town cannot stall on leftover floor/pending/draw state.
+ F=null;L=null;mode='title';
+ modal(won?'Victory!':'Thou Art Slain',(won?'The Demon Lord is dead. The vow is fulfilled; the blood of the Fallen Paladin is free.<br><br>':'<i style="color:#c890ff">The vow passes to the next of the blood...</i><br><br>')+`<b>${h?h.name:'Heir'}</b> (${traits||'no traits'})<br>Act ${act}, floor ${pos?pos.r+1:0} &middot; Level ${lv}<br>Kills ${runSnap.kills||0} &middot; Rooms cleared ${runSnap.rooms||0} &middot; Floors ${runSnap.floors||0} &middot; Time ${Math.round((runSnap.time||0)/60)}s<br>Relics: ${nRel}<br>Gold sent to the family vault: <b style="color:#ffd24a">+${earned}</b>`+almostHTML(earned),
  [{t:'Quick Start (next heir)',p:1,f:quickStart},{t:'Return to Ashenmere',f:manor}])}
 function die(){sfx('death');log('Your tale ends here. The vow passes to the next of the blood...','#f00');endRun(false)}function win(){endRun(true)}
 // ---------- HUD / keys / loop ----------
@@ -1408,6 +1411,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+ {id:'bugfixquittown',date:'Dec 1, 2026',t:'Clean swings, Ashenmere after death',d:'The Ultra Greatsword no longer flashes a solid square during the swing \u2014 only the normal purple contact arc remains. After you fall, Return to Ashenmere leaves the run behind cleanly so town loads and a new run can start. Saves, hitboxes, attack timing, parry stun, and boss HP are unchanged.'},
  {id:'animnpcidle',date:'Nov 30, 2026',t:'Ashenmere NPC idle loops',d:'Town NPCs now play short 6-frame idle personality loops at a slow cadence with an occasional blink or variant beat: the smith hammers the anvil with sparks, the banker counts coins from the purse, the shrine keeper bows with a candle flicker on the symbol, the gatekeeper shifts weight and grips the lantern, Todd tips his mug, Calder Voss keeps his original fair skin and short light jaw stubble while he settles, the squire shifts on the spear, the herbalist sorts herbs in the basket, the chapel priest prays with the symbol, and the library scholar turns a book page. Draw-only over existing props and stations \u2014 no new props, no novel palette colors. Frames pad outward via uncrop/baseW/sprScale (never shrink). NPC world positions, interaction zones, dialogue, shops, collision, and saves are unchanged.'},
  {id:'animsec',date:'Nov 30, 2026',t:'Secondary motion and squash',d:'The heir\u2019s cape and plume, plus enemy and boss wings, capes and plumes, now lag behind movement and settle with a short overshoot. Held weapons sway slightly when idle or walking and trail on direction changes \u2014 snap-to-pixel, no smooth tween. Contact hits, landings, slams, and pogo bounces get a readable 1\u20132 frame posed squash or stretch for the heir and for slamming foes, drawn as sprite scale around the feet via the existing begin() path (never changing w/h, hitboxes, or physics). Lag locomotion frames reuse the heir\u2019s exact HPAL cape/plume/armor indices (same as main) so colors stay dark 16-bit, never bright magenta. Frames still pad outward via uncrop/baseW/sprScale. Collision, POGO_VY, timing, damage, the 60f parry stun, and saves are unchanged.'},
  {id:'animhurt',date:'Nov 30, 2026',t:'Hurt and death frames',d:'Elites, bosses (Demon Lord all phases, Imp Warlord, Lich, Dragon King, and wing masters), and heavy regulars (Orc Warlord, Demon Brute, Drake Knight, Death Knight, Winged Fiend) now flash a readable 1–2 frame recoil pose on hit within the existing hurt window, and play a short kneel-and-dissolve corpse effect on death with ash/ember motes in the dark palette. Bosses stay immune to stagger — hurt is visual only. Death frames are draw-only ghosts that never delay loot, room-clear, doors, or boss-defeat flow. Frames pad outward via uncrop/baseW/sprScale (never shrink). Hitboxes, w/h/sc, HP, damage, timing, AI, stagger rules, the 60f parry stun, loot, and saves are unchanged.'},
@@ -1806,7 +1810,10 @@ const STN=[
  {id:'shrine',x:258,w:44,n:'Bloodline Shrine',sub:'Heirs',k:'Choose heir'},
  {id:'lib',x:350,w:48,n:'Old Library',sub:'Lore',k:'Read'},
  {id:'gate',x:480,w:60,n:'Castle Road',sub:'Begin run',k:'Begin the run'}];
-function enterHub(){HUBON=1;P=null;closeModal();applyBright(false);if(!meta.heirs){meta.heirs=rollHeirs();meta.chosen=0;saveMeta()}if(meta.chosen>=meta.heirs.length)meta.chosen=0;
+function enterHub(){HUBON=1;P=null;closeModal();applyBright(false);
+ // Always leave a finished/abandoned run behind. Leftover F/L/inFloor/pending after death made Return to Ashenmere stall.
+ run=null;F=null;L=null;MAP=null;pos=null;inFloor=0;underModal=null;
+ if(!meta.heirs){meta.heirs=rollHeirs();meta.chosen=0;saveMeta()}if(meta.chosen>=meta.heirs.length)meta.chosen=0;
  if(!HB2)HB2={x:40,y:HGY-8,vx:0,vy:0,face:1,g:1,t:0};else{HB2.vx=HB2.vy=0}mode='hub';hud();log&&0}
 function hubBack(){closeModal();mode='hub';HUBON=1;hud()}
 const manorOld=manor;manor=function(){enterHub()};
@@ -1909,7 +1916,7 @@ function drawHub(){const h=HB2;if(!h)return;const Zh=Math.max(2,Math.round(VH/19
   if(near==s){const tx=`[${KM.inter.map(kname).join('/')}] ${s.k}`;cx.font=`bold ${Math.max(12,Zh*4.4)}px "Courier New",monospace`;const w=cx.measureText(tx).width+16,bx=X(HB2.x+3)-w/2,by=Y(HB2.y-14)-Zh*4;cx.fillStyle='#1e1a34';cx.fillRect(bx,by-16,w,24);cx.strokeStyle='#c9a24a';cx.lineWidth=2;cx.strokeRect(bx,by-16,w,24);cx.fillStyle='#ffd24a';cx.fillText(tx,bx+w/2,by+1)}}
  // top banner
  const H=hubHeir();cx.font='bold 16px "Courier New",monospace';cx.fillStyle='#120c18';const tyo=TC.on?44:0;cx.fillText(TOWN.toUpperCase()+' \u2014 IN THE SHADOW OF THE DEMON LORD\u2019S CASTLE',VW/2+2,30+tyo);cx.fillStyle='#ffd24a';cx.fillText(TOWN.toUpperCase()+' \u2014 IN THE SHADOW OF THE DEMON LORD\u2019S CASTLE',VW/2,28+tyo);
- cx.font='bold 12px "Courier New",monospace';cx.fillStyle='#c8bca0';cx.fillText(`Heir: ${H.name}${H.traits.length?' ('+H.traits.map(t=>TB[t].n).join(', ')+')':''} \u00b7 Year ${vowYear()} of the Vow \u00b7 Vault ${meta.gold}g \u00b7 Banked ${meta.bank}g \u00b7 Soul Coins ${meta.souls}`,VW/2,48+tyo);
+ cx.font='bold 12px "Courier New",monospace';cx.fillStyle='#c8bca0';const tr=(H.traits||[]).map(t=>TB[t]?TB[t].n:null).filter(Boolean);cx.fillText(`Heir: ${H.name}${tr.length?' ('+tr.join(', ')+')':''} \u00b7 Year ${vowYear()} of the Vow \u00b7 Vault ${meta.gold}g \u00b7 Banked ${meta.bank}g \u00b7 Soul Coins ${meta.souls}`,VW/2,48+tyo);
  const hubHint=`Walk ${KM.l.map(kname).join('/')} ${KM.r.map(kname).join('/')} \u00b7 Jump ${KM.jump.map(kname).join('/')} \u00b7 Interact ${KM.inter.map(kname).join('/')} \u00b7 Q Quick Start \u00b7 ${KM.pause.map(kname).join('/')} Main menu`;let hfs=12;cx.font=`bold ${hfs}px "Courier New",monospace`;while(hfs>8&&cx.measureText(hubHint).width>VW-20){hfs--;cx.font=`bold ${hfs}px "Courier New",monospace`}const helpEl=$('help'),helpUp=helpEl&&helpEl.style.visibility!=='hidden'&&helpEl.offsetHeight?helpEl.offsetHeight+22:0;cx.fillStyle='#8a7a5a';cx.fillText(hubHint,TC.on?-999:VW/2,VH-14-helpUp);cx.textAlign='left'}
 function CK_smoke(x,y,t,Zh){for(let i=0;i<5;i++){const k=((t*.3+i*17)%85)/85;cx.fillStyle=`rgba(60,50,60,${.4*(1-k)})`;cx.beginPath();cx.arc(x+k*14*Zh,y+20*Zh-k*40*Zh,(2+k*6)*Zh,0,7);cx.fill()}}
 
@@ -2043,7 +2050,7 @@ function synIndexHTML(){return`<div style="margin-top:12px"><b style="color:#ffd
 function nearestUpgrade(){let best=null;for(const m of MANOR){const lv=ML(m.id);if(lv>=m.max||(m.req&&!ML(m.req)))continue;const need=m.c[lv]-meta.gold;const o={n:m.n,lv:lv+1,need,cur:'g'};if(!best||need<best.need)best=o}
  let bs=null;for(const u of CUPS){const lv=((meta.cu.bk||{})[u.id])||0;if(lv>=u.max)continue;const need=cuCost(u,lv)-meta.souls;if(!bs||need<bs.need)bs={n:u.n,lv:lv+1,need,cur:' Soul Coins'}}return[best,bs]}
 function almostHTML(earned){const[g,s]=nearestUpgrade(),f=o=>!o?'':o.need<=0?`<b style="color:#6fe86f">${o.n} ${o.lv} is affordable now!</b>`:`<b style="color:#ffd24a">${o.n} ${o.lv}: ${o.need}${o.cur} away</b>`;
- const nl=(meta.journal||[]).slice(run.j0??(meta.journal||[]).length).map(i=>LORE[i][0]),nr=meta.seenRelics.slice(run.r0??meta.seenRelics.length).map(i=>RB[i]?RB[i].n:i),ns=meta.syn.slice(run.s0??meta.syn.length).map(i=>SB[i].n);
+ const r=run||{},j=meta.journal||[],nl=j.slice(r.j0??j.length).map(i=>LORE[i]?LORE[i][0]:null).filter(Boolean),nr=(meta.seenRelics||[]).slice(r.r0??(meta.seenRelics||[]).length).map(i=>RB[i]?RB[i].n:i),ns=(meta.syn||[]).slice(r.s0??(meta.syn||[]).length).map(i=>SB[i]?SB[i].n:null).filter(Boolean);
  return`<div style="margin-top:10px;padding:8px;border:3px solid #c9a24a;background:#1e1a34"><b style="color:#ffd24a">ALMOST THERE</b><br>Gold earned: <b style="color:#ffd24a">+${earned}g</b> &middot; Vault ${meta.gold}g &middot; Banked <b style="color:#6fe8a0">${meta.bank||0}g</b><br>Blacksmith: ${f(g)||'all bloodline upgrades owned'}<br>Soul Forge: ${f(s)||'fully forged'}`+
  (nl.length||nr.length||ns.length?`<br><span style="color:#c890ff">New this run:</span> `+[...nr.map(n=>'Relic: '+n),...nl.map(n=>'Lore: '+n),...ns.map(n=>'Synergy: '+n)].join(' &middot; '):'<br><small>No new relics or lore this run.</small>')+'</div>'}
 // ---- quick start ----
@@ -2836,8 +2843,9 @@ function drawGauntlet(g,hs,face,heir){const pix=hs.pix,cols=gauntCols(heir),f=fa
 function paintHeld(g,o){const id=o.id||'sword';if(!WIMG[id])paintWeapon(id);const ang=o.ang||0,sc=o.sc||1,face=o.face||1,img=WIMG[id],base=img.baseW||img.width||48,src=img.width||48,big=id=='ugs'?1.6:1,sz0=20*sc*big,sz=sz0*(src/base),ps=sz/src,gpLogic=WGRIP[id]||{x:5.5,y:id=='ugs'?36:24},gp=img.grip||gpLogic,pix=(20*(o.ds||1)*sc)/64,hs={x:o.x,y:o.y,pix};
  if(o.ghost){g.save();g.globalAlpha=o.ghost}
  g.save();g.imageSmoothingEnabled=false;g.translate(hs.x,hs.y);g.scale(face<0?-1:1,1);
- const smear=o.atk&&(id=='gs'||id=='ugs'||id=='sword'||id=='halb'||id=='axe'),hitOn=smear&&typeof wepHitActive==='function'&&wepHitActive();
- if(smear){g.save();g.globalAlpha=hitOn?(id=='ugs'?.72:.58):(id=='ugs'?.5:.38);const steps=hitOn?5:3,gap=id=='ugs'?(hitOn?.18:.22):(hitOn?.11:.14),thick=hitOn?1.35:1;for(let i=steps;i>=1;i--){g.save();g.rotate(ang-i*gap);g.fillStyle=i<=2?(hitOn?'#f4f7fb':'#e8eef6'):(hitOn?'#8a96a8':'#5a6272');g.fillRect((id=='ugs'?30:(gpLogic.x||5.5)+8)*ps,id=='ugs'?-8*ps*thick:-ps*.8*thick,sz*(id=='ugs'?(hitOn?.72:.62):(hitOn?.58:.48)),id=='ugs'?16*ps*thick:ps*1.5*thick);g.restore()}g.restore()}
+ // UGS: no fillRect smear. The old fat slab (16*ps) read as a hitbox square on live; the purple slash arc already carries contact feedback.
+ const smear=o.atk&&(id=='gs'||id=='sword'||id=='halb'||id=='axe'),hitOn=smear&&typeof wepHitActive==='function'&&wepHitActive();
+ if(smear){g.save();g.globalAlpha=hitOn?.58:.38;const steps=hitOn?5:3,gap=hitOn?.11:.14,thick=hitOn?1.35:1;for(let i=steps;i>=1;i--){g.save();g.rotate(ang-i*gap);g.fillStyle=i<=2?(hitOn?'#f4f7fb':'#e8eef6'):(hitOn?'#8a96a8':'#5a6272');g.fillRect(((gpLogic.x||5.5)+8)*ps,-ps*.8*thick,sz*(hitOn?.58:.48),ps*1.5*thick);g.restore()}g.restore()}
  g.rotate(ang);if(id=='spear'&&o.ext){g.translate(o.ext*.5*(42-(gpLogic.x||5.5))*ps,0)}g.drawImage(img,-gp.x*ps,-gp.y*ps,sz,sz);
  if(id=='bow'&&img.tips){const full=o.bowC?Math.min(1,o.bowC/42):o.bowSnap?Math.max(0,(o.bowSnap-1)/7):0,pull=full*6.5,pts=img.tips,[a,b]=pts;
   const ax=(a.x-gp.x)*ps,ay=(a.y-gp.y)*ps,bx=(b.x-gp.x)*ps,by=(b.y-gp.y)*ps,mx=(ax+bx)/2-pull*ps,my=(ay+by)/2;
@@ -3477,10 +3485,10 @@ const TRAP=(function(){
  // Anim 2 pose builders — windup / contact / follow. Bob values match prior frames.
  function heirAtkPose(wep,phase,dir){const low=dir==='low',up=dir==='up',sw=low?[120,95,80][phase]:up?[-100,-20,40][phase]:[-150,5,50][phase];
   const base={sword:sw,cw:phase+(low?0:1),bob:low?3:phase===0?1:0};
-  if(low){base.tuck=1;base.leg=phase===0?[2,-2,1,0]:phase===1?[5,-4,2,1]:[3,-3,1,0];base.cs=phase===0?2:phase===1?5:6;base.lean=phase===0?-1:phase===1?2:1;base.raise=phase===0?1:0;if(phase)base.smear=[150,sw];if(phase===1)base.smearPow=1.55;return base}
+  if(low){base.tuck=1;base.leg=phase===0?[2,-2,1,0]:phase===1?[5,-4,2,1]:[3,-3,1,0];base.cs=phase===0?2:phase===1?5:6;base.lean=phase===0?-1:phase===1?2:1;base.raise=phase===0?1:0;if(phase&&wep!=='ugs')base.smear=[150,sw];if(phase===1&&wep!=='ugs')base.smearPow=1.55;return base}
   // shared contact / follow-through commit for side & up
-  if(phase===1){Object.assign(base,{leg:[5,-4,2,0],cs:5,lean:up?1:3,raise:up?2:0,plume:1,smear:up?[-100,-20]:[-150,5],smearPow:1.6});if(wep==='ugs')Object.assign(base,{leg:[6,-4,2,0],lean:4,cs:6});if(wep==='spear')Object.assign(base,{leg:[6,-4,2,0],lean:5,cs:6,pull:0});return base}
-  if(phase===2){Object.assign(base,{leg:[4,-3,1,0],cs:6,lean:up?0:2,raise:0,plume:1,smear:up?[-40,40]:[-60,50],smearPow:1.15});if(wep==='ugs')Object.assign(base,{leg:[5,-3,1,0],lean:3,cs:7});if(wep==='spear')Object.assign(base,{leg:[5,-3,1,0],lean:3,cs:7});return base}
+  if(phase===1){Object.assign(base,{leg:[5,-4,2,0],cs:5,lean:up?1:3,raise:up?2:0,plume:1,smear:up?[-100,-20]:[-150,5],smearPow:1.6});if(wep==='ugs')Object.assign(base,{leg:[6,-4,2,0],lean:4,cs:6,smear:null});if(wep==='spear')Object.assign(base,{leg:[6,-4,2,0],lean:5,cs:6,pull:0});return base}
+  if(phase===2){Object.assign(base,{leg:[4,-3,1,0],cs:6,lean:up?0:2,raise:0,plume:1,smear:up?[-40,40]:[-60,50],smearPow:1.15});if(wep==='ugs')Object.assign(base,{leg:[5,-3,1,0],lean:3,cs:7,smear:null});if(wep==='spear')Object.assign(base,{leg:[5,-3,1,0],lean:3,cs:7});return base}
   // phase 0 — weapon-family anticipation (UGS/spear pushed hard for gameplay zoom)
   const W={
    sword:{raise:3,lean:-2,cs:1,leg:[1,-1,0,0],plume:0,sword:-155},
@@ -4373,9 +4381,9 @@ function telePoseImg(e){
     if(P.ground&&!wasG&&pvy>1.2){const k=Math.min(1,pvy/5);setPoseSq(1+.32*k,1-.28*k,2)}
     // contact hit flash on heir when swinging connects this tick
     if(P.atkT>0&&hitstop>0&&!(P._poseSq&&P._poseSq.t>0))setPoseSq(1.12,.9,2);
-   }
-   if(L&&L.mobs)for(const e of L.mobs){
-    if(e.fl>=0&&tick-e.fl===0&&(e._kind==='slam'||(e.st&&/slam|leap|pillars/.test(e.st)))){e._sqSx=1.16;e._sqSy=.84;e._sqT=2}
+    if(L&&L.mobs)for(const e of L.mobs){
+     if(e.fl>=0&&tick-e.fl===0&&(e._kind==='slam'||(e.st&&/slam|leap|pillars/.test(e.st)))){e._sqSx=1.16;e._sqSy=.84;e._sqT=2}
+    }
    }
    return r}}
 
