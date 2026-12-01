@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-01-demon-lord-redraw';
+const BUILD='2026-12-01-demon-lord-redraw-v2';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -1411,7 +1411,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
- {id:'demonlordredraw',date:'Dec 1, 2026',t:'Demon Lord redrawn',d:'The Demon Lord has a new Warlord look across all three phases — idle, hellslash, meteor, and eclipse wind-ups, plus hurt and death. Same size, same hitbox, same fight. Saves carry over.'},
+ {id:'demonlordredraw',date:'Dec 1, 2026',t:'Demon Lord redrawn',d:'The Demon Lord has a new Warlord look across all three phases — idle, hellslash, meteor, and eclipse wind-ups, plus hurt and death. Cutscene shadow-blade bolt anchors on the sword grip (hardcoded per-phase idle hand), not the horn tip. Same size, same hitbox, same fight. Saves carry over.'},
  {id:'bugfixquittown',date:'Dec 1, 2026',t:'Clean swings, Ashenmere after death',d:'The Ultra Greatsword no longer flashes a solid square during the swing \u2014 only the normal purple contact arc remains. After you fall, Return to Ashenmere leaves the run behind cleanly so town loads and a new run can start. While invulnerable (room entry, hurt, dash), the held weapon now blinks with the heir instead of floating alone. Saves, hitboxes, attack timing, parry stun, and boss HP are unchanged.'},
  {id:'animnpcidle',date:'Nov 30, 2026',t:'Ashenmere NPC idle loops',d:'Town NPCs now play short 6-frame idle personality loops at a slow cadence with an occasional blink or variant beat: the smith hammers the anvil with sparks, the banker counts coins from the purse, the shrine keeper bows with a candle flicker on the symbol, the gatekeeper shifts weight and grips the lantern, Todd tips his mug, Calder Voss keeps his original fair skin and short light jaw stubble while he settles, the squire shifts on the spear, the herbalist sorts herbs in the basket, the chapel priest prays with the symbol, and the library scholar turns a book page. Draw-only over existing props and stations \u2014 no new props, no novel palette colors. Frames pad outward via uncrop/baseW/sprScale (never shrink). NPC world positions, interaction zones, dialogue, shops, collision, and saves are unchanged.'},
  {id:'animsec',date:'Nov 30, 2026',t:'Secondary motion and squash',d:'The heir\u2019s cape and plume, plus enemy and boss wings, capes and plumes, now lag behind movement and settle with a short overshoot. Held weapons sway slightly when idle or walking and trail on direction changes \u2014 snap-to-pixel, no smooth tween. Contact hits, landings, slams, and pogo bounces get a readable 1\u20132 frame posed squash or stretch for the heir and for slamming foes, drawn as sprite scale around the feet via the existing begin() path (never changing w/h, hitboxes, or physics). Lag locomotion frames reuse the heir\u2019s exact HPAL cape/plume/armor indices (same as main) so colors stay dark 16-bit, never bright magenta. Frames still pad outward via uncrop/baseW/sprScale. Collision, POGO_VY, timing, damage, the 60f parry stun, and saves are unchanged.'},
@@ -1702,7 +1702,7 @@ const CK={
 };
 
 // --- cutscene v33: keep tall sprites fully inside the visible frame; dark-magic bolt ---
-const BBX=new Map();function bbox(img){if(BBX.has(img))return BBX.get(img);const g=img.getContext('2d'),W=img.width,H=img.height,d=g.getImageData(0,0,W,H).data;let t=H,b=0,l=W,r=0,hx=0,hy=0,hn=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(d[i+3]>40){if(y<t)t=y;if(y>b)b=y;if(x<l)l=x;if(x>r)r=x;if(x<W*.45&&d[i]>200&&d[i+1]>185&&d[i+2]>140){hx+=x;hy+=y;hn++}}}const o={t:t/H,b:(b+1)/H,l:l/W,r:(r+1)/W,hand:hn?[hx/hn/W,hy/hn/H]:[.2,.6]};BBX.set(img,o);return o}
+const BBX=new Map();function bbox(img){if(BBX.has(img))return BBX.get(img);const g=img.getContext('2d'),W=img.width,H=img.height,d=g.getImageData(0,0,W,H).data;let t=H,b=0,l=W,r=0,hx=0,hy=0,hn=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(d[i+3]>40){if(y<t)t=y;if(y>b)b=y;if(x<l)l=x;if(x>r)r=x;if(x<W*.45&&d[i]>200&&d[i+1]>185&&d[i+2]>140){hx+=x;hy+=y;hn++}}}const o={t:t/H,b:(b+1)/H,l:l/W,r:(r+1)/W,hand:img.hand||(hn?[hx/hn/W,hy/hn/H]:[.2,.6])};BBX.set(img,o);return o}
 CK.fitBig=function(fx,fy,u,img,x,y,s,flip,a){const bb=bbox(img),vt=(CUT&&CUT.vt||0)+1.5,s2=s*.72,ox=x+(s-s2)/2,oy=y+s-s2,top=oy+bb.t*s2,bot=oy+bb.b*s2;let S=s;if(top<vt){const ns2=(bot-vt)/(bb.b-bb.t);S=ns2/.72}const S2=S*.72,cxm=x+s/2,X=cxm-S/2,Y=bot-bb.b*S2-(S-S2);const W=CK.big(fx,fy,u,img,X,Y,S,flip,a);const x0=X+(S-S2)/2,y0=Y+S-S2;return{x0,y0,w:W,hand:[x0+bb.hand[0]*W,y0+bb.hand[1]*W]}};
 const RNG=k=>{let v=Math.sin(k*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 CK.bolt=function(fx,fy,u,t,ax,ay,bx,by){ // t: frames since cast; pixel-art crackling shadow bolt
@@ -4236,6 +4236,9 @@ const TRAP=(function(){
    }
    if(typeof RIM!=='undefined'&&RIM.clear)RIM.clear();
    if(typeof BBX!=='undefined'&&BBX.clear)BBX.clear();
+   // Hardcoded sword-grip hand anchors for cutscene bolt (new art golds on horns break the scan).
+   const DL_HAND={demon:[.2888,.5413],demon2:[.2927,.5411],demon3:[.3004,.5451]};
+   for(const k of['demon','demon2','demon3'])if(SPF[k])for(const fr of SPF[k])if(fr)fr.hand=DL_HAND[k];
    // refresh boss icons from new idle
    {const crops={gking:[34,4,60],lich:[40,6,48],dragon:[92,24,52],demon:[60,6,56]};
     for(const k in crops){const src=k=='dragon'?dragon3(0,0,1):SPF[k][0];if(!src)continue;const[cx0,cy0,sz]=crops[k],c=cvs(32),g=c.getContext('2d');g.imageSmoothingEnabled=false;
