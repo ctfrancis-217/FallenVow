@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-07-dragon-king-fire';
+const BUILD='2026-12-07-dragon-king-fire-v2';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -1411,7 +1411,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
- {id:'dragonkingfire',date:'Dec 7, 2026',t:'Dragon King reforged in fire',d:'The Dragon King is redrawn as a crowned fire wyrm — idle, open-mouth roar, breath telegraph, hurt, and death — with the boss portrait cropped to the crowned head. Same size, same hitbox, same fight. Saves carry over.'},
+ {id:'dragonkingfire',date:'Dec 7, 2026',t:'Dragon King reforged in fire',d:'The Dragon King is redrawn as a crowned fire wyrm — idle, open-mouth roar, breath telegraph, hurt, and death — with the boss portrait cropped to the crowned head. His death ghost keeps the fade and a thin orange rim while crown, wings, belly, and scales stay readable (no flat salmon fill). Same size, same hitbox, same fight. Saves carry over.'},
  {id:'demonlordredraw',date:'Dec 1, 2026',t:'Demon Lord redrawn',d:'The Demon Lord has a new Warlord look across all three phases — idle, hellslash, meteor, and eclipse wind-ups, plus hurt and death. Cutscene shadow-blade bolt anchors on the sword grip (hardcoded per-phase idle hand), not the horn tip. Same size, same hitbox, same fight. Saves carry over.'},
  {id:'bugfixquittown',date:'Dec 1, 2026',t:'Clean swings, Ashenmere after death',d:'The Ultra Greatsword no longer flashes a solid square during the swing \u2014 only the normal purple contact arc remains. After you fall, Return to Ashenmere leaves the run behind cleanly so town loads and a new run can start. While invulnerable (room entry, hurt, dash), the held weapon now blinks with the heir instead of floating alone. Saves, hitboxes, attack timing, parry stun, and boss HP are unchanged.'},
  {id:'animnpcidle',date:'Nov 30, 2026',t:'Ashenmere NPC idle loops',d:'Town NPCs now play short 6-frame idle personality loops at a slow cadence with an occasional blink or variant beat: the smith hammers the anvil with sparks, the banker counts coins from the purse, the shrine keeper bows with a candle flicker on the symbol, the gatekeeper shifts weight and grips the lantern, Todd tips his mug, Calder Voss keeps his original fair skin and short light jaw stubble while he settles, the squire shifts on the spear, the herbalist sorts herbs in the basket, the chapel priest prays with the symbol, and the library scholar turns a book page. Draw-only over existing props and stations \u2014 no new props, no novel palette colors. Frames pad outward via uncrop/baseW/sprScale (never shrink). NPC world positions, interaction zones, dialogue, shops, collision, and saves are unchanged.'},
@@ -3103,12 +3103,16 @@ for(const k in CI)SP['rel_'+k]=icon(CI[k]);
  for(const k in KH){KH[k]=Array.isArray(KH[k])?KH[k].map(hdify):hdify(KH[k])}for(const i in KD)KD[i]=KD[i].map(hdify);
  RIM.clear&&RIM.clear();maskURL=null;maskEURL=null;console.log('hd art built in',Math.round(performance.now()-t0),'ms')}
 // death dissolve ghosts (Anim 4: kneel/dissolve sheets when present; never blocks loot/clear)
-{const _sk=statKill;statKill=function(e){_sk(e);if(e._img&&L){const key=typeof hurtDeathKey=='function'?hurtDeathKey(e):e.s;const frames=(SPF.death&&SPF.death[key])||null;(L.ghosts=L.ghosts||[]).push({img:e._img,frames,x:e._ex,y:e._ey,sz:e._sz,f:e.face<0,t:0,sc:e.sc||1,dsz:e._img.dsz,ow:e._img.ow})}}}
+{const _sk=statKill;statKill=function(e){_sk(e);if(e._img&&L){const key=typeof hurtDeathKey=='function'?hurtDeathKey(e):e.s;const frames=(SPF.death&&SPF.death[key])||null;(L.ghosts=L.ghosts||[]).push({img:e._img,frames,x:e._ex,y:e._ey,sz:e._sz,f:e.face<0,t:0,sc:e.sc||1,dsz:e._img.dsz,ow:e._img.ow,detail:key==='dragon'?1:0})}}}
 function drawGhosts(){if(!L||!L.ghosts||!L.ghosts.length)return;const X=x=>Math.round((x-L.camX)*Z),Y=y=>Math.round((y-L.camY)*Z);
  for(const g of L.ghosts){g.t++;const life=g.frames&&g.frames.length?42:34,k=g.t/life,a=Math.max(0,1-k);
   let img=g.img,sz=g.sz;
   if(g.frames&&g.frames.length){const fi=Math.min(g.frames.length-1,Math.floor(g.t/(life/g.frames.length)));img=g.frames[fi]||g.img;sz=(img.dsz||g.dsz||((img.ow||g.ow||img.width)>24?16:14)*g.sc)*sprScale(img)}
-  cx.save();cx.globalAlpha=a*.92;cx.globalCompositeOperation='lighter';const w=sz*Z;cx.translate(X(g.x+g.sz/2-sz/2)+(g.f?w:0),Y(g.y+g.sz-sz-k*4));if(g.f)cx.scale(-1,1);cx.drawImage(rimOf(img,'#ff6a4a'),0,0,w,w*(1-k*.22));cx.restore();
+  cx.save();const w=sz*Z,h=w*(1-k*.22);cx.translate(X(g.x+g.sz/2-sz/2)+(g.f?w:0),Y(g.y+g.sz-sz-k*4));if(g.f)cx.scale(-1,1);
+  // Dragon King: keep interior detail (source-over body + thin orange rim). Never flood with lighter tint.
+  if(g.detail){const rim=rimOf(img,'#ff6a4a');cx.globalCompositeOperation='source-over';cx.globalAlpha=a*.92*.5;for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])cx.drawImage(rim,ox,oy,w,h);cx.globalAlpha=a*.92;cx.drawImage(img,0,0,w,h)}
+  else{cx.globalAlpha=a*.92;cx.globalCompositeOperation='lighter';cx.drawImage(rimOf(img,'#ff6a4a'),0,0,w,h)}
+  cx.restore();
   if(g.t%2==0)for(let i=0;i<(g.frames?5:3);i++)L.parts.push({x:g.x+Math.random()*g.sz,y:g.y+g.sz*(.35+Math.random()*.55),vx:(Math.random()-.5)*.7,vy:-.5-Math.random()*.7,life:20,c:['#ff8a5a','#3a1a2a','#5a2030','#c06030','#2a1018'][i%5]})}
  L.ghosts=L.ghosts.filter(g=>g.t<(g.frames&&g.frames.length?42:34))}
 {const _dl=drawLevel;drawLevel=function(){_dl();drawGhosts();nearLayer()}}
