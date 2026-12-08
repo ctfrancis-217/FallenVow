@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-07-demon-lord-ghost';
+const BUILD='2026-12-07-dev-menu';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -407,6 +407,7 @@ function rollHeirs(){const sk=Object.keys(SPELLS),wk=Object.keys(WEAPONS);return
  return{name:(R(2)?'Sir ':'Dame ')+NAMES[R(NAMES.length)]+' '+['I','II','III','IV','V','VI','VII','VIII','IX','X'][(meta.gen-1)%10],ch:'bk',traits:tr,spell:sk[R(sk.length)],weapon:wk[R(wk.length)]}})}
 // ---------- state ----------
 let mode='title',P,run,act,MAP,pos,sel=0,L,F,logs=[],nodeXY=[],tick=0,shake=0,hitstop=0,inFloor=0;
+let isDevRun=0,godMode=0,_metaSnap=null;
 const hasT=id=>P&&P.traits&&P.traits.includes(id);
 function applyBright(mono){let b=meta.bright==null?1:+meta.bright;if(!(b>=.5&&b<=1.5))b=1;const bits=[];if(Math.abs(b-1)>.004)bits.push('brightness('+b+')');if(mono)bits.push('grayscale(1)');const f=bits.join(' ');cv.style.filter=f;const gc=$('glc');if(gc)gc.style.filter=f}
 function setBright(v){let n=Math.round(+v);if(!(n>=50&&n<=150))n=100;meta.bright=n/100;const e=$('v_bright');if(e)e.textContent=n;applyBright(hasT('mono')&&(mode=='combat'||mode=='map'||mode=='hub'||mode=='cutscene'));saveMeta()}
@@ -1394,7 +1395,7 @@ function pauseMenu(){if(!runActive())return;if(P){P.bowC=0;P.bowSnap=0}held.dele
  try{DIAG.note('pause',underModal?'Pause over '+underName(underModal):'Pause')}catch(e){}
  modal('Paused',`${P.heir.name} &middot; Act ${act}`+(back=='combat'&&F?` &middot; ${F.rooms.filter(r=>r.L&&r.L.cleared).length}/${F.rooms.length} rooms`:'')+`<br><b style="color:#ffd24a">Gold you are carrying: ${P.gold}</b><br><small>Your run is saved automatically at every room and map node.</small>`,[
   {t:underModal?'Return to '+underName(underModal):'Resume',p:1,f:resume},{t:'Settings',f:()=>settings('controls',pauseMenu)},{t:notesLabel(),f:()=>whatsNew(pauseMenu)},{t:'Relic Index',f:()=>relicIndex('all',pauseMenu)},{t:'Bug report',f:()=>bugReport(pauseMenu)},
-  {t:'Save & Quit to Main Menu',f:()=>{mode=back;saveRun('quit');P=null;run=null;F=null;L=null;underModal=null;mainMenu()}},
+  {t:'Save & Quit to Main Menu',f:()=>{mode=back;underModal=null;if(typeof isDevRun!=='undefined'&&isDevRun&&typeof leaveDevRun==='function'){leaveDevRun();mainMenu();return}saveRun('quit');P=null;run=null;F=null;L=null;mainMenu()}},
   {t:'Abandon Run',f:()=>modal('Abandon Run?','Abandoning ends this heir\u2019s run (counts as a death). Your save will be deleted.',[{t:'No, go back',p:1,f:pauseMenu},{t:'Yes, abandon',f:()=>{underModal=null;closeModal();mode='combat';if(!F)startFloor('M');die()}}])}]);if(back=='combat')mode='combat'}
 function escHtml(s){return String(s).replace(/[&<>]/g,c=>c=='&'?'&amp;':c=='<'?'&lt;':'&gt;')}
 function bugReport(back){let status='Nothing in this report is sent anywhere. The game keeps it on this device. If the file does not download, copy the text below and save it yourself. Clearing the log does not touch your run.';
@@ -1411,6 +1412,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+ {id:'devmenu',date:'Dec 7, 2026',t:'Internal testing tools',d:'Internal testing tools for development. Normal play, saves, hitboxes, timing, parry, and boss HP are unchanged.'},
  {id:'demonlordghost',date:'Dec 7, 2026',t:'Demon Lord death keeps detail',d:'Demon Lord\'s death now fades with full detail. All three phase forms (demon, demon2, demon3) keep interior art under a thin orange rim instead of a flat salmon silhouette. Other bosses are unchanged. Same size, same hitbox, same fight. Saves carry over.'},
  {id:'dragonkingfire',date:'Dec 7, 2026',t:'Dragon King reforged in fire',d:'The Dragon King is redrawn as a crowned fire wyrm — idle, open-mouth roar, breath telegraph, hurt, and death — with the boss portrait cropped to the crowned head. His death ghost keeps the fade and a thin orange rim while crown, wings, belly, and scales stay readable (no flat salmon fill). Same size, same hitbox, same fight. Saves carry over.'},
  {id:'demonlordredraw',date:'Dec 1, 2026',t:'Demon Lord redrawn',d:'The Demon Lord has a new Warlord look across all three phases — idle, hellslash, meteor, and eclipse wind-ups, plus hurt and death. Cutscene shadow-blade bolt anchors on the sword grip (hardcoded per-phase idle hand), not the horn tip. Same size, same hitbox, same fight. Saves carry over.'},
@@ -4478,6 +4480,113 @@ function telePoseImg(e){
  // Clip report for any newly cached lag frames (optional; verify scripts call this).
  window.anim5ClipReport=function(){const out=[];for(const[k,img]of LAG_CACHE){const r=poseClipOk(img);out.push({key:'lag:'+k,ok:r.ok,edges:r.edges,w:r.w,h:r.h,baseW:r.baseW,scale:r.scale})}return out};
  window.anim5SizeRest=function(){if(!P)return null;const vs=heirVisScale();return{sx:vs.sx,sy:vs.sy,resting:vs.sx===1&&vs.sy===1,poseSq:!!(P._poseSq&&P._poseSq.t>0)}};
+})();
+
+// ---------- DEV MENU (URL ?dev=1 or #dev only; throwaway runs; no persistence) ----------
+(function(){
+ const DEV_ON=(function(){try{const u=new URL(location.href);if(u.searchParams.get('dev')==='1')return 1;const h=(location.hash||'').replace(/^#/,'').split(/[/?&]/)[0];return h==='dev'?1:0}catch(e){return 0}})();
+ if(!DEV_ON)return;
+ function snapMeta(){_metaSnap=JSON.stringify(meta)}
+ function restoreMetaSnap(){if(!_metaSnap)return;try{const o=JSON.parse(_metaSnap);for(const k of Object.keys(meta))if(!(k in o))delete meta[k];Object.assign(meta,o)}catch(e){}}
+ // Central gate: every persistence write path checks isDevRun.
+ function noPersist(){return !!isDevRun}
+ {const _sm=saveMeta;saveMeta=function(){if(noPersist())return;return _sm.apply(this,arguments)}}
+ {const _sr=saveRun;saveRun=function(){if(noPersist())return;return _sr.apply(this,arguments)}}
+ {const _cs=clearSave;clearSave=function(){if(noPersist())return;return _cs.apply(this,arguments)}}
+ {const _bt=beat;beat=function(){if(noPersist())return;return _bt.apply(this,arguments)}}
+ {const _fl=forceLock;forceLock=function(){if(noPersist())return;return _fl.apply(this,arguments)}}
+ {const _cl=claimLock;claimLock=function(){if(noPersist())return false;return _cl.apply(this,arguments)}}
+ {const _ds=DIAG.save;DIAG.save=function(){if(noPersist())return;return _ds.apply(this,arguments)}}
+ {const _dn=DIAG.note;DIAG.note=function(){if(noPersist())return;return _dn.apply(this,arguments)}}
+ {const _df=DIAG.fault;DIAG.fault=function(){if(noPersist())return;return _df.apply(this,arguments)}}
+ {const _bc=bankCoins;bankCoins=function(){if(noPersist()){if(L)L.coins=[];return}return _bc.apply(this,arguments)}}
+ {const _gr=gainRelic;gainRelic=function(id){if(noPersist()){if(!id){addGold(30);log('No relic found... +30 gold instead.');return}const r=RB[id];if(!P.relics.includes(id))P.relics.push(id);sfx('relic');r.pick&&r.pick();log(`Relic: ${r.n}!`,RAR[r.r]);hud();return}return _gr.apply(this,arguments)}}
+ {const _ps=peekSave;peekSave=function(){const s=_ps.apply(this,arguments);if(s&&s.dev)return null;return s}}
+ {const _hurt=hurt;hurt=function(d,x,src){if(isDevRun&&godMode)return;return _hurt.apply(this,arguments)}}
+ {const _hud=hud;hud=function(){_hud.apply(this,arguments);if(!isDevRun||!P)return;const h=$('hud');if(!h||h.style.display==='none')return;if(h.querySelector('.devbadge'))return;h.insertAdjacentHTML('beforeend','<br><span class="devbadge" style="display:inline-block;margin-top:4px;padding:1px 7px;border:2px solid #c9a24a;color:#ffd24a;background:#1e1a34;font-size:11px;letter-spacing:1px">DEV</span>'+(godMode?' <span style="color:#6fe86f;font-size:11px">GOD</span>':''))}}
+ {const _end=endRun;endRun=function(won){if(!isDevRun)return _end.apply(this,arguments);try{bankCoins()}catch(e){}if(mode=='dead')return;mode='dead';if(P)P.dead=1;inFloor=0;const heir=P&&P.heir;F=null;L=null;mode='title';applyBright(false);
+  const label=won?'DEV Victory':'DEV run ended';leaveDevRun();
+  modal(label,`<i style="color:#c8bca0">Throwaway test run. Nothing was saved.</i>`+(heir?`<br><br><b>${heir.name}</b>`:''),[{t:'Dev Menu',p:1,f:devMenu},{t:'Main Menu',f:mainMenu}])}}
+ window.leaveDevRun=function leaveDevRun(){restoreMetaSnap();writer=0;P=null;run=null;F=null;L=null;MAP=null;pos=null;inFloor=0;HUBON=0;logs=[];isDevRun=0;_metaSnap=null};
+ function makeDevHeir(){const sk=Object.keys(SPELLS),wk=Object.keys(WEAPONS);return kitHeir({name:'Dev Heir',ch:'bk',traits:[],spell:sk.includes('barrier')?'barrier':sk[0],weapon:wk.includes('sword')?'sword':wk[0]})}
+ // Reasonable gear from progression tables (act / map depth / endgame).
+ function applyDevGear(actN,row,kind){if(!P||!run)return;actN=Math.max(1,Math.min(3,actN|0));row=Math.max(0,Math.min(12,row|0));
+  const end=kind==='D'||kind==='demon'?1:0,boss=kind==='B'||kind==='boss'?1:0;
+  const depth=(actN-1)*12+row+(boss?6:0)+(end?14:0);
+  let lv=1+Math.floor(depth/2.2);lv=Math.max(1,Math.min(18,lv));
+  P.lv=lv;P.nx=Math.round(10*Math.pow(1.45,lv-1));P.xp=0;
+  P.a=CHARS[0].a+ML('str')+CU('atk')+Math.floor(depth/3);P.wpn=Math.min(5,Math.floor(depth/7));P.arm=Math.min(5,Math.floor(depth/8));
+  P.mhp=CHARS[0].mhp+ML('vit')+CU('hp')+P.arm+Math.floor(lv/2);P.hp=P.mhp;P.mmp=10+3*ML('arc')+3*CU('mp');P.mp=P.mmp;
+  P.pots=Math.min(6,CHARS[0].pots+ML('pot')+CU('vial')+1+Math.floor(actN/2));P.gold=40+depth*12;P.relics=[];
+  const pack=[];if(CHARS[0].relic)pack.push(CHARS[0].relic);
+  const pool=RELICS.filter(r=>r.r==='common'||r.r==='uncommon'||(depth>=10&&r.r==='rare')||(end&&r.r==='boss'));
+  const want=Math.min(1+Math.floor(depth/5)+(end?3:boss?2:0),8);
+  for(let i=0;i<want&&pool.length;i++){const r=pool.splice(R(pool.length),1)[0];if(r&&!pack.includes(r.id))pack.push(r.id)}
+  for(const id of pack){if(!RB[id]||P.relics.includes(id))continue;P.relics.push(id);try{RB[id].pick&&RB[id].pick()}catch(e){}}
+  P.hp=P.mhp;run.floors=Math.max(run.floors||0,row+(actN-1)*12);run.rooms=Math.max(run.rooms||0,row*2);noteRunGold(0);hud()}
+ function beginDevRun(){
+  if(isDevRun){restoreMetaSnap();writer=0;P=null;run=null;F=null;L=null;MAP=null;pos=null;inFloor=0;HUBON=0;logs=[]}
+  else{snapMeta();isDevRun=1}
+  writer=0;HUBON=0;inFloor=0;closeModal();
+  const h=makeDevHeir();
+  // newRun side effects that touch meta are restored immediately after.
+  newRun(h);restoreMetaSnap();snapMeta();
+  if(P){P.traits=[];P.heir.traits=[];P.spd=1.5*glyphSpdMul();P.w=6;P.h=8;P.ds=1}
+  logs=[];log('DEV run — throwaway. Nothing will be saved.','#ffd24a')}
+ function enterBossRoom(){if(!F||!F.boss)return;if(F.cur===F.boss)return;enterRoom(F.boss,null)}
+ function forceDemonPhase(ph){ph=Math.max(1,Math.min(3,ph|0));const tryApply=()=>{if(!L||!L.mobs)return 0;const b=L.mobs.find(e=>e&&e.ai==='demon'&&e.hp>0);if(!b)return 0;
+  if(ph<=1){b.hp=b.mhp;b.phase=1;L.dark=0}else if(ph===2){b.phase=1;b.hp=Math.floor(b.mhp*2/3);bossPhase(b)}else{b.phase=2;b.hp=Math.max(1,Math.floor(b.mhp/3));bossPhase(b);L.dark=1}
+  b.st='idle';b.timer=40;b.imm=0;hud();return 1};
+  if(tryApply())return;let n=0;const iv=setInterval(()=>{if(tryApply()||++n>80)clearInterval(iv)},50)}
+ function devBoss(key){beginDevRun();
+  if(key==='gking'){act=1;applyDevGear(1,11,'B');MAP=genMap();pos=MAP.boss;startFloor('B');enterBossRoom()}
+  else if(key==='lich'){act=2;applyDevGear(2,11,'B');MAP=genMap();pos=MAP.boss;startFloor('B');enterBossRoom()}
+  else if(key==='dking'){act=3;applyDevGear(3,11,'B');MAP=genMap();pos=MAP.boss;startFloor('B');enterBossRoom()}
+  else if(key==='demon'||key==='demon2'||key==='demon3'){act=3;applyDevGear(3,12,'D');MAP=genMap();pos=MAP.boss;startFloor('D');enterBossRoom();forceDemonPhase(key==='demon'?1:key==='demon2'?2:3)}
+  closeModal();mode='combat';hud();log('DEV boss: '+(key||'?'),'#f06040')}
+ function devFloor(actN,row,kind){beginDevRun();act=actN=Math.max(1,Math.min(3,actN|0));row=Math.max(0,Math.min(11,row|0));kind=kind||'map';
+  applyDevGear(actN,row,kind==='map'?'M':kind);
+  if(kind==='M'||kind==='E'||kind==='B'||kind==='D'){MAP=genMap();pos=null;startFloor(kind);closeModal();hud();log(`DEV floor Act ${actN} (${kind})`,'#f2c447');return}
+  startAct();
+  // Advance along one path to the requested map depth.
+  const starts=MAP.nodes[0].filter(Boolean);if(starts.length){pos=starts[0];pos.done=true;run.floors=1;
+   for(let i=0;i<row;i++){const nxt=(pos.next&&pos.next[0])||null;if(!nxt)break;pos.done=true;nxt.done=true;pos=nxt;run.floors++}}
+  closeModal();mode='map';hud();log(`DEV map Act ${actN}, depth ${row}`,'#f2c447')}
+ function devFullHeal(){if(!P)return;P.hp=P.mhp;P.mp=P.mmp;hud();log('DEV full heal','#6fe86f')}
+ function devToggleGod(){godMode=!godMode;hud();if(typeof isModal==='function'&&isModal()&&modalTitle()==='Dev Menu')devMenu();log('DEV god mode '+(godMode?'ON':'OFF'),godMode?'#6fe86f':'#c8bca0')}
+ window.devMenu=function devMenu(){if(!DEV_ON)return;const body=`<div style="color:#c8bca0;font-size:12px;margin-bottom:8px">Throwaway runs only. No saves, unlocks, bank, souls, stats, or lock.</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+<button type="button" data-dev="floor1">Act 1 map</button><button type="button" data-dev="floor1mid">Act 1 mid floor</button>
+<button type="button" data-dev="floor2">Act 2 map</button><button type="button" data-dev="floor2mid">Act 2 mid floor</button>
+<button type="button" data-dev="floor3">Act 3 map</button><button type="button" data-dev="floor3mid">Act 3 mid floor</button>
+</div>
+<div style="margin:6px 0 4px;color:#ffd24a;font-size:12px">Bosses</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<button type="button" data-dev="gking">Imp Warlord</button><button type="button" data-dev="lich">Lich Lord</button>
+<button type="button" data-dev="dking">Dragon King</button><button type="button" data-dev="demon">Demon Lord P1</button>
+<button type="button" data-dev="demon2">Demon Lord P2</button><button type="button" data-dev="demon3">Demon Lord P3</button>
+</div>
+<div style="margin:10px 0 4px;color:#ffd24a;font-size:12px">Toggles</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<button type="button" data-dev="god">God mode: ${godMode?'ON':'OFF'}</button><button type="button" data-dev="heal">Full heal</button>
+</div>`;
+  modal('Dev Menu',body,[{t:isDevRun?'End DEV run':'Close',p:1,f:()=>{if(isDevRun)leaveDevRun();mainMenu()}}],1);
+  const box=$('box');if(!box)return;box.querySelectorAll('[data-dev]').forEach(btn=>{btn.style.cssText='display:block;width:100%;margin:0;padding:8px;background:#2a2030;border:3px solid #5a4630;cursor:pointer;text-align:left;font-size:12px;color:#e8e0d0;font-family:"Courier New",monospace;font-weight:bold';
+   btn.onmouseenter=()=>{btn.style.background='#3d2e48';btn.style.borderColor='#f2c447'};btn.onmouseleave=()=>{btn.style.background='#2a2030';btn.style.borderColor='#5a4630'};
+   btn.onclick=e=>{e.preventDefault();const k=btn.getAttribute('data-dev');
+    if(k==='god'){devToggleGod();return}if(k==='heal'){devFullHeal();return}
+    if(k==='gking'||k==='lich'||k==='dking'||k==='demon'||k==='demon2'||k==='demon3'){devBoss(k);return}
+    if(k==='floor1')devFloor(1,0,'map');else if(k==='floor1mid')devFloor(1,5,'M');
+    else if(k==='floor2')devFloor(2,0,'map');else if(k==='floor2mid')devFloor(2,5,'M');
+    else if(k==='floor3')devFloor(3,0,'map');else if(k==='floor3mid')devFloor(3,5,'M');
+   }})}
+ // Floating opener — only created when the URL flag is present.
+ const btn=document.createElement('div');btn.id='devbtn';btn.textContent='DEV';btn.title='Dev menu';
+ btn.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(110px + env(safe-area-inset-right));z-index:40;background:#2a2030;border:3px solid #c9a24a;padding:6px 10px;cursor:pointer;font:bold 12px "Courier New",monospace;color:#ffd24a;box-shadow:0 0 0 3px #120c18;text-transform:uppercase;letter-spacing:1px';
+ btn.onclick=()=>{sfx&&sfx('click');devMenu()};document.body.appendChild(btn);
+ addEventListener('keydown',e=>{if(!DEV_ON)return;if(e.repeat)return;const k=e.key;if(k==='`'||k==='F9'){e.preventDefault();devMenu()}},true);
+ // Expose for headless verification.
+ window.__DEV__={on:1,isDevRun:()=>!!isDevRun,god:()=>!!godMode,menu:devMenu,boss:devBoss,floor:devFloor,heal:devFullHeal,toggleGod:devToggleGod,leave:leaveDevRun,snapMeta,restoreMetaSnap};
 })();
 
 </script></body></html>
