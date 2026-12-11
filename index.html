@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-07-floor-bosses-2';
+const BUILD='2026-12-11-privacy-page';
 // Local diagnostic log only. Nothing here is uploaded. The player exports a text file if they want to share it.
 const DIAG=(function(){
  const KEY='crypt_diag',MAX_NOTES=40,MAX_ERRS=20,MAX_JSON=48000;
@@ -1407,11 +1407,12 @@ function bugReport(back){let status='Nothing in this report is sent anywhere. Th
 function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!runActive()&&peekSave();
  const sum=sv?`<div style="text-align:center;margin:6px 0;padding:6px;border:3px solid #5a4630;background:#1e1a34"><b style="color:#ffd24a">Saved run:</b> ${sv.P.heir.name} &middot; Act ${sv.act}, Floor ${sv.run.floors||0} &middot; <span style="color:#ff6f8f">&#9829; ${sv.P.hp}/${sv.P.mhp}</span>${sv.ctx=='combat'?' &middot; in a castle':''}</div>`:'';
  const newRun=()=>{if(peekSave())modal('Start a New Run?','This will <b style="color:#ff5a3a">overwrite your saved run</b>. Continue?',[{t:'Cancel',p:1,f:mainMenu},{t:'Yes, start a new run',f:()=>{clearSave();startNew()}}]);else startNew()};const startNew=()=>meta.seenIntro?manor():playIntro(manor);
- modal('',`<div style="text-align:center;color:#c8bca0;font-size:12px">Vault ${meta.gold}g &middot; Soul Coins ${meta.souls} &middot; Generation ${meta.gen} &middot; Wins ${meta.wins||0}</div>`+sum,[
+ modal('',`<div style="text-align:center;color:#c8bca0;font-size:12px">Vault ${meta.gold}g &middot; Soul Coins ${meta.souls} &middot; Generation ${meta.gen} &middot; Wins ${meta.wins||0}</div><div style="text-align:center;margin-top:6px"><a href="/privacy.html" target="_blank" rel="noopener noreferrer" style="color:#b8a888;font-size:11px;letter-spacing:0;text-transform:none;text-decoration:underline">Privacy</a></div>`+sum,[
   ...(runActive()?[{t:'Continue',p:1,f:()=>{closeModal();mode=menuReturn||'map';hud()}}]:sv?[{t:'Resume Run',p:1,f:()=>{if(!loadRun()){log('Save was corrupted and has been cleared.','#f66');mainMenu()}}},{t:'New Run',f:newRun}]:[{t:'New Run',p:1,f:newRun}]),
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+ {id:'privacy',date:'Dec 11, 2026',t:'Privacy policy',d:'Added a privacy policy page.'},
  {id:'floorbosses',date:'Dec 7, 2026',t:'Floor bosses redrawn',d:'Imp Warlord and Lich Lord redrawn; Lich casts from his staff. Same size, same hitbox, same fight. Saves carry over.'},
  {id:'devmenu',date:'Dec 7, 2026',t:'Internal testing tools',d:'Internal testing tools for development. Normal play, saves, hitboxes, timing, parry, and boss HP are unchanged.'},
  {id:'demonlordghost',date:'Dec 7, 2026',t:'Demon Lord death keeps detail',d:'Demon Lord\'s death now fades with full detail. All three phase forms (demon, demon2, demon3) keep interior art under a thin orange rim instead of a flat salmon silhouette. Other bosses are unchanged. Same size, same hitbox, same fight. Saves carry over.'},
