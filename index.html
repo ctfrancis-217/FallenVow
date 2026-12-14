@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-14-anim-readability-2';
+const BUILD='2026-12-14-anim-readability-3';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -1090,8 +1090,8 @@ function drawLevel(){const vw=VW/Z,vh=VH/Z,LW=L.w*8,LH=L.h*8;const ck=1-Math.pow
   spr(img,c.x-(c.big?4:0),c.y-(c.big?8:0),c.big?16:8,0,c.open?.35:c.fail?.4:1);if(!c.open&&ov(P,{x:c.x-4,y:c.y-4,w:16,h:16})){cx.fillStyle='#ffd24a';cx.font=`bold ${Math.max(10,Z*3)}px "Courier New",monospace`;cx.textAlign='center';cx.fillText('[UP/E] OPEN',X(c.x+4),Y(c.y-6))}}
  if(L.portal){const p=L.portal;cx.globalCompositeOperation='lighter';glow(X(p.x+6),Y(p.y+8),(26+Math.sin(tick/6)*4)*Z,'rgba(176,90,224,.7)');cx.globalCompositeOperation='source-over';cx.fillStyle='#120c18';cx.beginPath();cx.ellipse(X(p.x+6),Y(p.y+8),6*Z,9*Z,0,0,7);cx.fill();cx.strokeStyle='#e0a0ff';cx.lineWidth=Z*1.5;cx.beginPath();cx.ellipse(X(p.x+6),Y(p.y+8),(5+Math.sin(tick/5))*Z,8*Z,0,0,7);cx.stroke()}
  if(L.lore&&!L.lore.got)spr(SP.page,L.lore.x-1,L.lore.y-2+Math.round(Math.sin(tick/15)),8);for(const it of L.items)spr(SP.pot,it.x-1,it.y-2,8);for(const c of L.coins||[])spr(c.big?SP.soulB:SP.soul,c.x-(c.big?1:0),c.y-(c.big?1:0)+(c.ground?0:0),c.big?6:5);for(const h of L.hearts||[])spr(SP.heartI,h.x-1,h.y-1+Math.sin(tick/8+h.x)*.8,8);
- drawHaz(X,Y,glow);for(const e of L.mobs){if(e.hidden){cx.fillStyle='#5a3a1a';cx.fillRect(X(e.x-2),Y(e.y+e.h-2),(e.w+4)*Z,2*Z);if(e.tele>0&&tick%6<3){cx.fillStyle='#ffd24a';cx.fillRect(X(e.x),Y(e.y+e.h-4),e.w*Z,2*Z)}continue}cx.globalAlpha=e.alpha??1;const fr=(e.elite&&!e.boss&&ELF[e.s])||SPF[e.s+(e.s=='demon'&&e.phase>1?e.phase:'')],hurtImg=typeof hurtPoseImg=='function'?hurtPoseImg(e):null,poseImg=hurtImg||(typeof telePoseImg=='function'?telePoseImg(e):null),img=poseImg||((e.s=='dragon'&&(e.st=='fire'||(e.tele>0&&e.st!='idle')))?SPF.dragonOpen[0]:fr?fr[Math.floor(e.t/(e.ai=='fly'||e.ai=='lich'?6:10))%fr.length]:SP[e.s]),sz=(img.dsz||((img.ow||img.width)>24?16:14)*e.sc)*sprScale(img),ex=e.x+e.w/2-sz/2,ey=e.y+e.h-sz+e.sc;const tele=e.tele>0&&e.st!='idle';e._poseTag=poseImg?(poseImg.__pose||e.st):null;
-  const idleImg=fr?fr[0]:img,idleSz=((idleImg.dsz||((idleImg.ow||idleImg.width)>24?16:14)*e.sc)*sprScale(idleImg)),fxSz=e.boss?idleSz:sz,fxEx=e.x+e.w/2-fxSz/2,fxEy=e.y+e.h-fxSz+e.sc;
+ drawHaz(X,Y,glow);for(const e of L.mobs){if(e.hidden){cx.fillStyle='#5a3a1a';cx.fillRect(X(e.x-2),Y(e.y+e.h-2),(e.w+4)*Z,2*Z);if(e.tele>0&&tick%6<3){cx.fillStyle='#ffd24a';cx.fillRect(X(e.x),Y(e.y+e.h-4),e.w*Z,2*Z)}continue}cx.globalAlpha=e.alpha??1;const fr=(e.elite&&!e.boss&&ELF[e.s])||SPF[e.s+(e.s=='demon'&&e.phase>1?e.phase:'')],hurtImg=typeof hurtPoseImg=='function'?hurtPoseImg(e):null,poseImg=hurtImg||(typeof telePoseImg=='function'?telePoseImg(e):null),img=poseImg||((e.s=='dragon'&&(e.st=='fire'||(e.tele>0&&e.st!='idle')))?SPF.dragonOpen[0]:fr?fr[Math.floor(e.t/(e.ai=='fly'||e.ai=='lich'?6:10))%fr.length]:SP[e.s]),sz=(img.dsz||((img.ow||img.width)>24?16:14)*e.sc)*sprScale(img),ex=e.x+e.w/2-sz/2,ey=e.y+e.h-sz+e.sc+sprFootPad(img,sz);const tele=e.tele>0&&e.st!='idle';e._poseTag=poseImg?(poseImg.__pose||e.st):null;
+  const idleImg=fr?fr[0]:img,idleSz=((idleImg.dsz||((idleImg.ow||idleImg.width)>24?16:14)*e.sc)*sprScale(idleImg)),fxSz=e.boss?idleSz:sz,fxEx=e.x+e.w/2-fxSz/2,fxEy=e.y+e.h-fxSz+e.sc+sprFootPad(e.boss?idleImg:img,fxSz);
   if(e.elite||e.boss){cx.fillStyle='#c8323a55';cx.fillRect(X(fxEx),Y(e.y+e.h-1),fxSz*Z,2*Z)}if(e.boss||e.dread){if(e.dread){cx.textAlign='center';cx.font=`bold ${4*Z}px "Courier New",monospace`;cx.fillStyle=tick%20<10?'#ff3a6a':'#6a2038';cx.fillText('DREAD',X(ex+sz/2),Y(ey-3));cx.textAlign='left'}const dm=e.ai=='demon',ph=e.phase||1,ac=e.dread?'rgba(60,8,20,.55)':dm?(ph==3?'rgba(255,40,40,.55)':ph==2?'rgba(255,110,30,.45)':'rgba(150,40,200,.45)'):e.ai=='lich'?'rgba(80,255,190,.35)':e.ai=='dking'?'rgba(255,90,30,.4)':'rgba(255,40,30,.3)';cx.globalCompositeOperation='lighter';glow(X(fxEx+fxSz/2),Y(fxEy+fxSz/2),fxSz*.8*Z*(1+.06*Math.sin(tick/8)),ac);if(e.dread)glow(X(ex+sz/2),Y(ey+sz/2),sz*1.05*Z*(1+.04*Math.sin(tick/6)),'rgba(20,4,12,.4)');cx.globalCompositeOperation='source-over';if(dm&&ph>1&&tick%3==0)L.parts.push({x:ex+Math.random()*sz,y:ey+sz*.3+Math.random()*sz*.6,vx:(Math.random()-.5)*.4,vy:-.6-Math.random()*.6,life:30,c:Math.random()<.5?'#ff8a2a':'#ffd24a'})}e._img=img;e._ex=ex;e._ey=ey;e._sz=sz;EANIM.begin(e,ex,ey,sz,X,Y);if(e.boss||e.dread){const dm=e.ai=='demon',ph=e.phase||1,rim=rimOf(img,e.dread?'#4a1020':dm?(ph==3?'#ff6a4a':'#e0a0ff'):'#ffb070');for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])spr(rim,ex+ox,ey+oy,sz,e.face<0,(L.dark?.85:.45)+.2*Math.sin(tick/6))}spr(img,ex,ey,sz,e.face<0,e.alpha??1);
   if(tick-e.fl<3||(tele&&tick%6<3)){cx.globalCompositeOperation='lighter';spr(img,ex,ey,sz,e.face<0,.7);cx.globalCompositeOperation='source-over'}EANIM.end(e,ex,ey,sz,X,Y,glow);
   if(!(e.boss||(e.elite&&F&&F.cur&&F.cur.kind=='boss'))){cx.save();cx.textAlign='center';cx.font=`bold ${Math.max(9,Math.round(Z*2.2))}px "Courier New",monospace`;const nx=X(e.x+e.w/2),ny=Y(ey-7),ml=e.dread?dreadModLabel(e):'',label=ml?e.n+' \u00b7 '+ml:e.n;cx.fillStyle='#000';cx.fillText(label,nx+1,ny+1);cx.fillStyle=e.dread&&ml?'#8a4058':'#f2e2c0';cx.fillText(label,nx,ny);cx.restore();const bw=Math.max(e.w,12)*Z,bx=X(e.x+e.w/2)-bw/2;cx.fillStyle='#000';cx.fillRect(bx,Y(ey-3),bw,Math.max(2,Z));cx.fillStyle='#e33';cx.fillRect(bx,Y(ey-3),bw*Math.max(0,e.hp)/Math.max(1,e.mhp),Math.max(2,Z))}}
@@ -1514,7 +1514,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
-{id:'animreadability',date:'Dec 14, 2026',t:'Animation readability pass',d:'Boss hurt/death sheets are re-padded to idle texel size with feet on the idle foot row; contact swings line up with the 8-tick fuse (orange hitbox removed); dread ring gets its own 24-tick tell; hit flash is ~3 ticks and skips squash when a hurt pose plays; particles are whole-pixel with a ~300 cap. Boss glow and ground bar stay idle-sized across hurt/death; death ghosts keep feet planted while fading. Hitboxes, damage, fuse length, hitstop, screen shake, boss HP, and saves are unchanged.'},
+{id:'animreadability',date:'Dec 14, 2026',t:'Animation readability pass',d:'Boss hurt/death sheets are re-padded to idle texel size with feet on the idle foot row; contact swings line up with the 8-tick fuse (orange hitbox removed); dread ring gets its own 24-tick tell; hit flash is ~3 ticks and skips squash when a hurt pose plays; particles are whole-pixel with a ~300 cap. Boss glow and ground bar stay idle-sized across hurt/death; death ghosts keep feet planted while fading (no vertical lift). Lich idle/hurt/death get a 2px transparent bottom pad so feet leave the frame edge without changing scale or ground line. Hitboxes, damage, fuse length, hitstop, screen shake, boss HP, and saves are unchanged.'},
 {id:'impwarlordv3',date:'Dec 11, 2026',t:'Imp Warlord head lock',d:'The Imp Warlord\'s head now stays locked to its body, with a neck guard and a cleaner horn and spikes. The overhead leap arms are fixed. Same size, same hitbox, same fight. Saves carry over.'},
  {id:'bossrimsync',date:'Dec 11, 2026',t:'Boss rim glow follows animation',d:'Boss and dread rim glow now follows their animation frames and pose transforms, so the backlight silhouette matches the sprite on screen. Glow colors, hitboxes, timing, damage, boss HP, parry, and saves are unchanged.'},
  {id:'swordsingleswing',date:'Dec 11, 2026',t:'Longsword: one swing per press',d:'The longsword is back to one swing per attack press with the normal cooldown, like every other melee weapon. Combo counter, Tremor Gauntlet, burn boon, hitboxes, timing, damage, and saves are unchanged.'},
@@ -1611,9 +1611,11 @@ function edgeHits(c,skipB){if(!c||!c.getContext)return null;const A=8,W=c.width|
  for(let y=0;y<H;y++){if(d[(y*W)*4+3]>A)h.L++;if(d[(y*W+W-1)*4+3]>A)h.R++}
  for(let x=0;x<W;x++){if(d[x*4+3]>A)h.T++;if(!skipB&&d[((H-1)*W+x)*4+3]>A)h.B++}
  return h}
-function copyMeta(src,n){if(src.ow!=null)n.ow=src.ow;if(src.dsz!=null)n.dsz=src.dsz;if(src.hb)n.hb=1;if(src.hd)n.hd=1;if(src.__pose)n.__pose=src.__pose;if(src.grip)n.grip=src.grip;if(src.grip2!=null)n.grip2=src.grip2;if(src.tips)n.tips=src.tips;if(src.bob!=null)n.bob=src.bob;if(src.baseW!=null)n.baseW=src.baseW;return n}
+function copyMeta(src,n){if(src.ow!=null)n.ow=src.ow;if(src.dsz!=null)n.dsz=src.dsz;if(src.hb)n.hb=1;if(src.hd)n.hd=1;if(src.__pose)n.__pose=src.__pose;if(src.grip)n.grip=src.grip;if(src.grip2!=null)n.grip2=src.grip2;if(src.tips)n.tips=src.tips;if(src.bob!=null)n.bob=src.bob;if(src.baseW!=null)n.baseW=src.baseW;if(src.padB!=null)n.padB=src.padB;if(src.padX!=null)n.padX=src.padX;return n}
 // Draw-size multiplier so padded canvases keep the same on-screen art scale (never shrink pixels).
 function sprScale(img){return(img&&img.baseW)?(img.width/img.baseW):1}
+// Transparent bottom pad on a sprite: world Y nudge so feet stay on the pre-pad ground line.
+function sprFootPad(img,sz){return(img&&img.padB)?img.padB*sz/(img.width||1):0}
 // Pad canvas outward until opaque pixels leave the L/R/T(/B) edges. Sets baseW once to the pre-pad size.
 function uncrop(c,minPad=2,opts){if(!c||!c.getContext)return c;const skipB=opts&&opts.skipB;let src=c;
  for(let iter=0;iter<6;iter++){
@@ -3225,7 +3227,7 @@ function drawGhosts(){if(!L||!L.ghosts||!L.ghosts.length)return;const X=x=>Math.
  for(const g of L.ghosts){g.t++;const life=g.frames&&g.frames.length?42:34,k=g.t/life,a=Math.max(0,1-k);
   let img=g.img,sz=g.sz;
   if(g.frames&&g.frames.length){const fi=Math.min(g.frames.length-1,Math.floor(g.t/(life/g.frames.length)));img=g.frames[fi]||g.img;sz=(img.dsz||g.dsz||((img.ow||g.ow||img.width)>24?16:14)*g.sc)*sprScale(img)}
-  cx.save();const w=sz*Z,h=w*(1-k*.22);cx.translate(X(g.x+g.sz/2-sz/2)+(g.f?w:0),Y(g.y+g.sz-sz-k*4)+(w-h));if(g.f)cx.scale(-1,1);
+  cx.save();const w=sz*Z,h=w*(1-k*.22);cx.translate(X(g.x+g.sz/2-sz/2)+(g.f?w:0),Y(g.y+g.sz-sz)+(w-h));if(g.f)cx.scale(-1,1);
   // Dragon King + Demon Lord phases: keep interior detail (source-over body + thin orange rim). Never flood with lighter tint.
   if(g.detail){const rim=rimOf(img,'#ff6a4a');cx.globalCompositeOperation='source-over';cx.globalAlpha=a*.92*.5;for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])cx.drawImage(rim,ox,oy,w,h);cx.globalAlpha=a*.92;cx.drawImage(img,0,0,w,h)}
   else{cx.globalAlpha=a*.92;cx.globalCompositeOperation='lighter';cx.drawImage(rimOf(img,'#ff6a4a'),0,0,w,h)}
@@ -4470,11 +4472,17 @@ const TRAP=(function(){
     for(let i=0;i<2;i++){swapRect(arr,i,sheet,i*152,0,152,152);arr[i].ow=64;arr[i].dsz=50;arr[i].baseW=128}}}
    {const sheet=LICH_IM.lich_death,arr=SPF.death&&SPF.death.lich;if(sheet&&sheet.complete&&sheet.naturalWidth&&arr){
     for(let i=0;i<3;i++){swapRect(arr,i,sheet,i*172,0,172,172);arr[i].ow=64;arr[i].dsz=50;arr[i].baseW=128}}}
+   // L1: lossless 2px transparent bottom pad on idle/hurt/death so feet leave the frame edge; keep texel + ground line.
+   {const PAD=2;const padLich=img=>{if(!img||!img.getContext)return img;const W=img.width|0,H=img.height|0,S=Math.max(W,H)+PAD,n=cvs(S),g=n.getContext('2d');g.imageSmoothingEnabled=false;
+     const ox=Math.floor((S-W)/2),oy=0;g.drawImage(img,ox,oy);copyMeta(img,n);n.baseW=(img.baseW!=null?img.baseW:W);n.padB=PAD;n.padX=ox;if(n._foot!=null)delete n._foot;return n};
+    if(SPF.lich)for(let i=0;i<SPF.lich.length;i++)SPF.lich[i]=padLich(SPF.lich[i]);
+    if(SPF.hurt&&SPF.hurt.lich)for(let i=0;i<SPF.hurt.lich.length;i++)SPF.hurt.lich[i]=padLich(SPF.hurt.lich[i]);
+    if(SPF.death&&SPF.death.lich)for(let i=0;i<SPF.death.lich.length;i++)SPF.death.lich[i]=padLich(SPF.death.lich[i])}
    if(SPF.lich&&SPF.lich[0])SP.lich=SPF.lich[0];
    if(typeof RIM!=='undefined'&&RIM.clear)RIM.clear();
    if(typeof BBX!=='undefined'&&BBX.clear)BBX.clear();
    // rebuild lich icon with crown-inclusive crop; lich3 remains fallback if swap misses
-   {const crops={gking:[46,16,48],lich:[41,3,48],dragon:[98,4,52],demon:[60,6,56]};
+   {const crops={gking:[46,16,48],lich:[41+(SPF.lich&&SPF.lich[0]&&SPF.lich[0].padX||0),3,48],dragon:[98,4,52],demon:[60,6,56]};
     for(const k in crops){const src=SPF[k]&&SPF[k][0];if(!src)continue;const[cx0,cy0,sz]=crops[k],c=cvs(32),g=c.getContext('2d');g.imageSmoothingEnabled=false;
      const ring=k=='lich'?['#0a2a24','#4affc0']:k=='demon'?['#2a0610','#ffd24a']:k=='dragon'?['#2a0a06','#ff8a2a']:['#2a0608','#e0403a'];
      g.fillStyle='#120c18';g.beginPath();g.arc(16,16,15.5,0,7);g.fill();g.fillStyle=ring[0];g.beginPath();g.arc(16,16,14,0,7);g.fill();
@@ -4523,10 +4531,11 @@ function lichStaffOrigin(e){
  else if(e.st==='spiral'&&e.tele>0){img=(SPF.tele&&SPF.tele.lich&&SPF.tele.lich.spiral&&SPF.tele.lich.spiral[0])||(typeof telePoseImg==='function'?telePoseImg(e):null);ax=148;ay=57}
  else {img=(typeof telePoseImg==='function'?telePoseImg(e):null)||idle;ax=108;ay=10}
  img=img||idle; if(!img){return{x:e.x+e.w/2,y:e.y+e.h/2}}
+ if(img.padX)ax+=img.padX;
  const bw=img.width||128, bh=img.height||bw;
  let fx=ax/bw, fy=ay/bh; if(e.face<0)fx=1-fx;
  const sz=(img.dsz||((img.ow||img.width)>24?16:14)*(e.sc||1))*sprScale(img);
- const ex=e.x+e.w/2-sz/2, ey=e.y+e.h-sz+(e.sc||1);
+ const ex=e.x+e.w/2-sz/2, ey=e.y+e.h-sz+(e.sc||1)+sprFootPad(img,sz);
  return{x:ex+fx*sz,y:ey+fy*sz}
 }
 function telePoseImg(e){
