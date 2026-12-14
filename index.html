@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-14-enemy-anim-batch1';
+const BUILD='2026-12-14-enemy-anim-batch1-2';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -1514,6 +1514,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+{id:'enemyanimbatch1qa',date:'Dec 14, 2026',t:'Enemy anim QA polish',d:'Elite Imp hurt and death keep their horns and armor overlay. Chasing walk no longer flickers after a hit flash. Imp and Kobold stuck against you fall back to idle instead of holding a walk frame. Saves, hitboxes, timing, and HP are unchanged.'},
 {id:'enemyanimbatch1',date:'Dec 14, 2026',t:'Enemy hurt, death, and walk cycles',d:'Hellhound, Vampire Bat, Hellspawn Imp, Undead Knight, and Kobold Raider now play approved hurt and death frames. Bat idle wings are brighter. Imp and Kobold walk cycles advance with distance (patrol foot-locked, chase a touch slower); Imp idle feet are redrawn and planted. Brute and elite Imp overlays follow the walk bob and keep the new feet. Hitboxes, damage, speeds, AI, boss code, parry stun, and saves are unchanged.'},
 {id:'animreadability',date:'Dec 14, 2026',t:'Animation readability pass',d:'Boss hurt/death sheets are re-padded to idle texel size with feet on the idle foot row; contact swings line up with the 8-tick fuse (orange hitbox removed); dread ring gets its own 24-tick tell; hit flash is ~3 ticks and skips squash when a hurt pose plays; particles are whole-pixel with a ~300 cap. Boss glow and ground bar stay idle-sized across hurt/death; death ghosts keep feet planted while fading (no vertical lift). Lich idle/hurt/death get a 2px transparent bottom pad so feet leave the frame edge without changing scale or ground line. Hitboxes, damage, fuse length, hitstop, screen shake, boss HP, and saves are unchanged.'},
 {id:'impwarlordv3',date:'Dec 11, 2026',t:'Imp Warlord head lock',d:'The Imp Warlord\'s head now stays locked to its body, with a neck guard and a cleaner horn and spikes. The overhead leap arms are fixed. Same size, same hitbox, same fight. Saves carry over.'},
@@ -3223,7 +3224,7 @@ for(const k in CI)SP['rel_'+k]=icon(CI[k]);
  for(const k in KH){KH[k]=Array.isArray(KH[k])?KH[k].map(hdify):hdify(KH[k])}for(const i in KD)KD[i]=KD[i].map(hdify);
  RIM.clear&&RIM.clear();maskURL=null;maskEURL=null;console.log('hd art built in',Math.round(performance.now()-t0),'ms')}
 // death dissolve ghosts (Anim 4: kneel/dissolve sheets when present; never blocks loot/clear)
-{const _sk=statKill;statKill=function(e){_sk(e);if(e._img&&L){const key=typeof hurtDeathKey=='function'?hurtDeathKey(e):e.s;const frames=(SPF.death&&SPF.death[key])||null;(L.ghosts=L.ghosts||[]).push({img:e._img,frames,x:e._ex,y:e._ey,sz:e._sz,f:e.face<0,t:0,sc:e.sc||1,dsz:e._img.dsz,ow:e._img.ow,detail:key==='dragon'||key==='demon'||key==='demon2'||key==='demon3'||key==='gking'||key==='lich'?1:0})}}}
+{const _sk=statKill;statKill=function(e){_sk(e);if(e._img&&L){const key=typeof hurtDeathKey=='function'?hurtDeathKey(e):e.s;const frames=(e.elite&&key==='goblin'&&ELF.death&&ELF.death.goblin)||(SPF.death&&SPF.death[key])||null;(L.ghosts=L.ghosts||[]).push({img:e._img,frames,x:e._ex,y:e._ey,sz:e._sz,f:e.face<0,t:0,sc:e.sc||1,dsz:e._img.dsz,ow:e._img.ow,detail:key==='dragon'||key==='demon'||key==='demon2'||key==='demon3'||key==='gking'||key==='lich'?1:0})}}}
 function drawGhosts(){if(!L||!L.ghosts||!L.ghosts.length)return;const X=x=>Math.round((x-L.camX)*Z),Y=y=>Math.round((y-L.camY)*Z);
  for(const g of L.ghosts){g.t++;const life=g.frames&&g.frames.length?42:34,k=g.t/life,a=Math.max(0,1-k);
   let img=g.img,sz=g.sz;
@@ -4540,6 +4541,10 @@ const TRAP=(function(){
    if(SPF.goblin&&SPF.goblin.length){
     ELF.goblin=SPF.goblin.map((b,f)=>EA_ELITE(b,[0,1,0,1][f]));
     if(SPF.walk.goblin)ELF.walk.goblin=SPF.walk.goblin.map((b,f)=>EA_ELITE(b,[0,1,0,0,1,0][f]));
+    // L1: elite goblin hurt/death keep horns/armor (same overlay path as idle/walk)
+    ELF.hurt=ELF.hurt||{};ELF.death=ELF.death||{};
+    if(SPF.hurt&&SPF.hurt.goblin)ELF.hurt.goblin=SPF.hurt.goblin.map(b=>EA_ELITE(b,0));
+    if(SPF.death&&SPF.death.goblin)ELF.death.goblin=SPF.death.goblin.map(b=>EA_ELITE(b,0));
     SPF.brute=ELF.goblin;SP.brute=ELF.goblin[0];
    }
    if(typeof RIM!=='undefined'&&RIM.clear)RIM.clear();
@@ -4581,15 +4586,21 @@ function stepWalkDist(e){
  const hurt=e.fl>=0&&(tick-e.fl)<3;
  const stop=Math.abs(e.vx||0)<0.05;
  const turn=e._wFace!=null&&face&&e._wFace!==face;
- if(turn||stop||!e.ground||(e.hop|0)>0||(e.kb|0)>0||(e.stunT|0)>0||e.hidden||(e.tele|0)>0||(e.st&&e.st!=='idle')||hurt||e.rsp){
+ // L2: hold e.wd across the hurt flash so walk does not jump back to frame 0
+ if(hurt){e.wPrev=e.x;e._wFace=face;return}
+ if(turn||stop||!e.ground||(e.hop|0)>0||(e.kb|0)>0||(e.stunT|0)>0||e.hidden||(e.tele|0)>0||(e.st&&e.st!=='idle')||e.rsp){
   e.wd=0;e.wPrev=e.x;e._wFace=face;return}
- e.wd=(e.wd||0)+Math.abs(e.x-e.wPrev);e.wPrev=e.x;e._wFace=face;
+ const moved=Math.abs(e.x-e.wPrev);
+ if(moved>0){e.wd=(e.wd||0)+moved;e._wdMovedT=tick}
+ e.wPrev=e.x;e._wFace=face;
 }
 function mobWalkImg(e){
  const key=walkAnimKey(e);if(!key||!SPF.walk||!SPF.walk[key])return null;
  if(!e.ground||Math.abs(e.vx||0)<0.05||(e.hop|0)>0)return null;
  if((e.tele|0)>0||(e.st&&e.st!=='idle')||(e.kb|0)>0||(e.stunT|0)>0||e.hidden||e.rsp)return null;
  if(e.fl>=0&&tick-e.fl<3)return null;
+ // L3: stuck push / no distance progress → idle after a few ticks
+ if((tick-(e._wdMovedT||0))>=4)return null;
  const elite=e.s==='brute'||(e.elite&&key==='goblin');
  const frames=(elite&&ELF.walk&&ELF.walk.goblin)||SPF.walk[key];
  if(!frames||!frames.length)return null;
@@ -4603,6 +4614,7 @@ function hurtDeathKey(e){if(!e)return null;if(e.s=='demon')return e.phase>1?'dem
 function hurtPoseImg(e){
  if(!e||!SPF.hurt||!(tick-e.fl<3)||!(e.fl>=0))return null;
  const key=hurtDeathKey(e);let set=SPF.hurt[key];
+ if(e.elite&&key==='goblin'&&ELF.hurt&&ELF.hurt.goblin)set=ELF.hurt.goblin;
  if(!set&&e.minboss&&SPF.hurt[e.s])set=SPF.hurt[e.s];
  if(!set||!set.length)return null;
  const age=tick-e.fl;return set[age<2?0:Math.min(set.length-1,1)];
