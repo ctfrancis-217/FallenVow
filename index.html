@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-14-skel-hop-2';
+const BUILD='2026-12-14-skel-hop-3';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -1514,7 +1514,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
-{id:'skelhop',date:'Dec 14, 2026',t:'Skeleton family hop poses',d:'Undead Knight, Death Knight, and Dragon Cultist crouch, rise, apex, fall, land, and recover on their hop arc at normal draw scale. Idle feet redrawn; Cultist toes gold; Cultist torch flame recolored after sheet swap. Death Knight keeps a single boot outline; elite Orc restores its outer outline. Hitboxes, timing, AI, HP, scale, and saves are unchanged.'},
+{id:'skelhop',date:'Dec 14, 2026',t:'Skeleton family hop poses',d:'Undead Knight, Death Knight, and Dragon Cultist crouch, rise, apex, fall, land, and recover on their hop arc at normal draw scale. Idle feet redrawn; Cultist toes gold; Cultist torch flame recolored after sheet swap. Elite overlays outline like main; Death Knight only trims the doubled boot outline at the feet. Brute and elite Orc hurt/death keep full outer outlines. Hitboxes, timing, AI, HP, scale, and saves are unchanged.'},
 {id:'koboldpushfix',date:'Dec 14, 2026',t:'Kobold push facing holds steady',d:'Imp and Kobold no longer flip and flash walk frame 0 while stuck pushing against you — a facing flip that reverses within 2 ticks stays on the old face and goes idle. Real turns still flip. Saves, hitboxes, timing, and HP are unchanged.'},
 {id:'enemyanimbatch1qa',date:'Dec 14, 2026',t:'Enemy anim QA polish',d:'Elite Imp hurt and death keep their horns and armor overlay. Chasing walk no longer flickers after a hit flash. Imp and Kobold stuck against you fall back to idle instead of holding a walk frame. Saves, hitboxes, timing, and HP are unchanged.'},
 {id:'enemyanimbatch1',date:'Dec 14, 2026',t:'Enemy hurt, death, and walk cycles',d:'Hellhound, Vampire Bat, Hellspawn Imp, Undead Knight, and Kobold Raider now play approved hurt and death frames. Bat idle wings are brighter. Imp and Kobold walk cycles advance with distance (patrol foot-locked, chase a touch slower); Imp idle feet are redrawn and planted. Brute and elite Imp overlays follow the walk bob and keep the new feet. Hitboxes, damage, speeds, AI, boss code, parry stun, and saves are unchanged.'},
@@ -2545,12 +2545,17 @@ function gking3(f){const{g,P,E,SE,Ln,Q,R,glow,horn,fin}=BK(),br=[0,1,2,1][f],S=[
 SPF.gking=[0,1,2,3].map(gking3);SP.gking=SPF.gking[0];
 // B) elite variants (draw over base frames)
 function overlay(base,pre,post,opts){const c=cvs(48),g=c.getContext('2d');g.imageSmoothingEnabled=false;
- const mkH=gg=>({g:gg,P:(pts,col)=>{gg.fillStyle=col;gg.beginPath();gg.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))gg.lineTo(q[0],q[1]);gg.closePath();gg.fill()},E:(x,y,rx,ry,col)=>{gg.fillStyle=col;gg.beginPath();gg.ellipse(x,y,rx,ry,0,0,7);gg.fill()},Ln:(x0,y0,x1,y1,w,col)=>{gg.strokeStyle=col;gg.lineWidth=w;gg.lineCap='round';gg.beginPath();gg.moveTo(x0,y0);gg.lineTo(x1,y1);gg.stroke()},R:(x,y,w,h,col)=>{gg.fillStyle=col;gg.fillRect(x,y,w,h)}});
- // outlineBase: paint then outline once (main behavior — elite orc). Else outline only new layers so dknight boots stay single-width.
- if(opts&&opts.outlineBase){if(pre)pre(mkH(g));g.drawImage(base,0,0);if(post)post(mkH(g));crisp(c);outline(c)}
- else{if(pre){const layer=cvs(48),lg=layer.getContext('2d');lg.imageSmoothingEnabled=false;pre(mkH(lg));crisp(layer);outline(layer);g.drawImage(layer,0,0)}
-  g.drawImage(base,0,0);
-  if(post){const layer=cvs(48),lg=layer.getContext('2d');lg.imageSmoothingEnabled=false;post(mkH(lg));crisp(layer);outline(layer);g.drawImage(layer,0,0)}}
+ const H={g,P:(pts,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))g.lineTo(q[0],q[1]);g.closePath();g.fill()},E:(x,y,rx,ry,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()},Ln:(x0,y0,x1,y1,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()},R:(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}};
+ // Main behavior: paint pre/base/post then outline the whole composite once.
+ pre&&pre(H);g.drawImage(base,0,0);post&&post(H);crisp(c);
+ // Dknight only: drop the second boot outline ring at the bottom edge (base is already outlined).
+ if(opts&&opts.trimBootOutline){const W=c.width,before=g.getImageData(0,0,W,W),bd=before.data;outline(c);const after=g.getImageData(0,0,W,W),ad=after.data;
+  const ol=(d,i)=>d[i]===18&&d[i+1]===12&&d[i+2]===24&&d[i+3]>0,opq=(d,i)=>d[i+3]>0;
+  for(let y=40;y<W;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(!(ad[i+3]>0&&ad[i]===18&&ad[i+1]===12&&ad[i+2]===24)||bd[i+3]>0)continue;
+   let nearFill=0,nearOl=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=W)continue;const j=(ny*W+nx)*4;if(!opq(bd,j))continue;if(ol(bd,j))nearOl=1;else nearFill=1}
+   if(nearOl&&!nearFill){ad[i]=ad[i+1]=ad[i+2]=ad[i+3]=0}}
+  g.putImageData(after,0,0)}
+ else outline(c);
  c.hd=1;c.ow=24;return c}
 const ELF={};
 ELF.goblin=SPF.goblin.map((b,f)=>{const y=[0,1,0,1][f];return overlay(b,null,({P,E,Ln,R})=>{ // horned brute w/ armor
@@ -2559,9 +2564,9 @@ ELF.goblin=SPF.goblin.map((b,f)=>{const y=[0,1,0,1][f];return overlay(b,null,({P
  for(const x of[14,34]){E(x,26+y,4,3,'#46404e');P([[x-2,24+y],[x,18+y],[x+2,24+y]],'#e8dcc0')}R(20,33+y,8,2,'#c9a24a')})});
 ELF.skel=SPF.skel.map((b,f)=>{const y=[0,1,0,1][f];return overlay(b,({P})=>{P([[16,16+y],[32,16+y],[38,44],[32,40],[26,46],[20,40],[12,44]],'#4a0a14');P([[17,17+y],[31,17+y],[34,40],[14,40]],'#7a1420')},({P,Ln,R})=>{ // champion: crown, greatsword, cape
  R(17,4+y,14,3,'#c9a24a');for(let i=0;i<4;i++)P([[17+i*4,5+y],[19+i*4,-1+y],[21+i*4,5+y]],'#ffd24a');R(23,4+y,2,2,'#4affc0');
- Ln(38,30+y,47,1+y,4,'#8a8e9a');Ln(38,30+y,47,1+y,2,'#d8dce8');Ln(34,30+y,42,30+y,2.5,'#c9a24a');R(37,31+y,2,4,'#5a3a1a')})});
+ Ln(38,30+y,47,1+y,4,'#8a8e9a');Ln(38,30+y,47,1+y,2,'#d8dce8');Ln(34,30+y,42,30+y,2.5,'#c9a24a');R(37,31+y,2,4,'#5a3a1a')},{trimBootOutline:1})});
 ELF.orc=SPF.orc.map((b,f)=>{const y=[0,1,1,0][f];return overlay(b,({Ln,P})=>{Ln(6,46,4,0+y,2,'#5a3a1a');P([[4,2+y],[16,6+y],[4,12+y]],'#8a1a24');P([[5,4+y],[12,6+y],[5,9+y]],'#c0303a')},({P,R,E})=>{ // warchief helm + tusks plate
- P([[13,8+y],[35,8+y],[33,3+y],[15,3+y]],'#46404e');R(14,7+y,20,2,'#7a7a86');for(let i=0;i<5;i++)P([[15+i*4,4+y],[17+i*4,-2+y],[19+i*4,4+y]],'#e8dcc0');P([[16,22+y],[32,22+y],[30,30+y],[18,30+y]],'#5a1a10');E(24,26+y,3,3,'#ffd24a')},{outlineBase:1})});
+ P([[13,8+y],[35,8+y],[33,3+y],[15,3+y]],'#46404e');R(14,7+y,20,2,'#7a7a86');for(let i=0;i<5;i++)P([[15+i*4,4+y],[17+i*4,-2+y],[19+i*4,4+y]],'#e8dcc0');P([[16,22+y],[32,22+y],[30,30+y],[18,30+y]],'#5a1a10');E(24,26+y,3,3,'#ffd24a')})});
 // C) per-heir colour variants
 const HPAL=[{n:'onyx',a:['#15111f','#231c33','#342a4a','#4d4268','#7a6ca0','#b0a4d4'],c:['#24083a','#3e1462','#5e2290','#8a3ec4','#b878e8'],pl:['#e0403a','#c02830','#7a1018']},
  {n:'crimson',a:['#1a0c10','#2e141a','#46202a','#66323e','#96525e','#c8909a'],c:['#2a0608','#4a0c12','#7a1620','#b02a30','#e06a5a'],pl:['#ffd24a','#c9a24a','#7a5418']},
@@ -3837,9 +3842,9 @@ const TRAP=(function(){
   for(const x of[14,34]){E(x,26+y,4,3,'#46404e');P([[x-2,24+y],[x,18+y],[x+2,24+y]],'#e8dcc0')}R(20,33+y,8,2,'#c9a24a')})});
  ELF.skel=SPF.skel.map((b,f)=>{const y=[0,1,0,1][f];return overlay(b,({P})=>{P([[16,16+y],[32,16+y],[38,44],[32,40],[26,46],[20,40],[12,44]],'#4a0a14');P([[17,17+y],[31,17+y],[34,40],[14,40]],'#7a1420')},({P,Ln,R})=>{
   R(17,4+y,14,3,'#c9a24a');R(17,4+y,14,1,'#ffe27a');for(let i=0;i<4;i++)P([[17+i*4,5+y],[19+i*4,-1+y],[21+i*4,5+y]],'#ffd24a');R(23,4+y,2,2,'#4affc0');
-  Ln(38,30+y,47,1+y,4,'#8a8e9a');Ln(38,30+y,47,1+y,2,'#d8dce8');Ln(34,30+y,42,30+y,2.5,'#c9a24a');R(37,31+y,2,4,'#5a3a1a')})});
+  Ln(38,30+y,47,1+y,4,'#8a8e9a');Ln(38,30+y,47,1+y,2,'#d8dce8');Ln(34,30+y,42,30+y,2.5,'#c9a24a');R(37,31+y,2,4,'#5a3a1a')},{trimBootOutline:1})});
  ELF.orc=SPF.orc.map((b,f)=>{const y=[0,1,1,0][f];return overlay(b,({Ln,P})=>{Ln(6,46,4,0+y,2,'#5a3a1a');P([[4,2+y],[16,6+y],[4,12+y]],'#8a1a24');P([[5,4+y],[12,6+y],[5,9+y]],'#c0303a')},({P,R,E})=>{
-  P([[13,8+y],[35,8+y],[33,3+y],[15,3+y]],'#46404e');R(14,7+y,20,2,'#7a7a86');R(14,7+y,20,1,'#b0b0bc');for(let i=0;i<5;i++)P([[15+i*4,4+y],[17+i*4,-2+y],[19+i*4,4+y]],'#e8dcc0');P([[16,22+y],[32,22+y],[30,30+y],[18,30+y]],'#5a1a10');E(24,26+y,3,3,'#ffd24a')},{outlineBase:1})});
+  P([[13,8+y],[35,8+y],[33,3+y],[15,3+y]],'#46404e');R(14,7+y,20,2,'#7a7a86');R(14,7+y,20,1,'#b0b0bc');for(let i=0;i<5;i++)P([[15+i*4,4+y],[17+i*4,-2+y],[19+i*4,4+y]],'#e8dcc0');P([[16,22+y],[32,22+y],[30,30+y],[18,30+y]],'#5a1a10');E(24,26+y,3,3,'#ffd24a')})});
  SPF.brute=ELF.goblin;SP.brute=ELF.goblin[0];SPF.dknight=ELF.skel;SP.dknight=ELF.skel[0];
 
  // ---- bosses: Imp Warlord / Lich / Dragon / Demon Lord ----
