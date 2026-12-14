@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-14-enemy-anim-batch1-2';
+const BUILD='2026-12-14-kobold-push-fix';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -1092,8 +1092,8 @@ function drawLevel(){const vw=VW/Z,vh=VH/Z,LW=L.w*8,LH=L.h*8;const ck=1-Math.pow
  if(L.lore&&!L.lore.got)spr(SP.page,L.lore.x-1,L.lore.y-2+Math.round(Math.sin(tick/15)),8);for(const it of L.items)spr(SP.pot,it.x-1,it.y-2,8);for(const c of L.coins||[])spr(c.big?SP.soulB:SP.soul,c.x-(c.big?1:0),c.y-(c.big?1:0)+(c.ground?0:0),c.big?6:5);for(const h of L.hearts||[])spr(SP.heartI,h.x-1,h.y-1+Math.sin(tick/8+h.x)*.8,8);
  drawHaz(X,Y,glow);for(const e of L.mobs){if(e.hidden){cx.fillStyle='#5a3a1a';cx.fillRect(X(e.x-2),Y(e.y+e.h-2),(e.w+4)*Z,2*Z);if(e.tele>0&&tick%6<3){cx.fillStyle='#ffd24a';cx.fillRect(X(e.x),Y(e.y+e.h-4),e.w*Z,2*Z)}continue}cx.globalAlpha=e.alpha??1;const fr=(e.elite&&!e.boss&&ELF[e.s])||SPF[e.s+(e.s=='demon'&&e.phase>1?e.phase:'')],hurtImg=typeof hurtPoseImg=='function'?hurtPoseImg(e):null,poseImg=hurtImg||(typeof telePoseImg=='function'?telePoseImg(e):null),img=poseImg||(typeof mobWalkImg==='function'?mobWalkImg(e):null)||((e.s=='dragon'&&(e.st=='fire'||(e.tele>0&&e.st!='idle')))?SPF.dragonOpen[0]:fr?fr[Math.floor(e.t/(e.ai=='fly'||e.ai=='lich'?6:10))%fr.length]:SP[e.s]),sz=(img.dsz||((img.ow||img.width)>24?16:14)*e.sc)*sprScale(img),ex=e.x+e.w/2-sz/2,ey=e.y+e.h-sz+e.sc+sprFootPad(img,sz);const tele=e.tele>0&&e.st!='idle';e._poseTag=poseImg?(poseImg.__pose||e.st):null;
   const idleImg=fr?fr[0]:img,idleSz=((idleImg.dsz||((idleImg.ow||idleImg.width)>24?16:14)*e.sc)*sprScale(idleImg)),fxSz=e.boss?idleSz:sz,fxEx=e.x+e.w/2-fxSz/2,fxEy=e.y+e.h-fxSz+e.sc+sprFootPad(e.boss?idleImg:img,fxSz);
-  if(e.elite||e.boss){cx.fillStyle='#c8323a55';cx.fillRect(X(fxEx),Y(e.y+e.h-1),fxSz*Z,2*Z)}if(e.boss||e.dread){if(e.dread){cx.textAlign='center';cx.font=`bold ${4*Z}px "Courier New",monospace`;cx.fillStyle=tick%20<10?'#ff3a6a':'#6a2038';cx.fillText('DREAD',X(ex+sz/2),Y(ey-3));cx.textAlign='left'}const dm=e.ai=='demon',ph=e.phase||1,ac=e.dread?'rgba(60,8,20,.55)':dm?(ph==3?'rgba(255,40,40,.55)':ph==2?'rgba(255,110,30,.45)':'rgba(150,40,200,.45)'):e.ai=='lich'?'rgba(80,255,190,.35)':e.ai=='dking'?'rgba(255,90,30,.4)':'rgba(255,40,30,.3)';cx.globalCompositeOperation='lighter';glow(X(fxEx+fxSz/2),Y(fxEy+fxSz/2),fxSz*.8*Z*(1+.06*Math.sin(tick/8)),ac);if(e.dread)glow(X(ex+sz/2),Y(ey+sz/2),sz*1.05*Z*(1+.04*Math.sin(tick/6)),'rgba(20,4,12,.4)');cx.globalCompositeOperation='source-over';if(dm&&ph>1&&tick%3==0)L.parts.push({x:ex+Math.random()*sz,y:ey+sz*.3+Math.random()*sz*.6,vx:(Math.random()-.5)*.4,vy:-.6-Math.random()*.6,life:30,c:Math.random()<.5?'#ff8a2a':'#ffd24a'})}e._img=img;e._ex=ex;e._ey=ey;e._sz=sz;EANIM.begin(e,ex,ey,sz,X,Y);if(e.boss||e.dread){const dm=e.ai=='demon',ph=e.phase||1,rim=rimOf(img,e.dread?'#4a1020':dm?(ph==3?'#ff6a4a':'#e0a0ff'):'#ffb070');for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])spr(rim,ex+ox,ey+oy,sz,e.face<0,(L.dark?.85:.45)+.2*Math.sin(tick/6))}spr(img,ex,ey,sz,e.face<0,e.alpha??1);
-  if(tick-e.fl<3||(tele&&tick%6<3)){cx.globalCompositeOperation='lighter';spr(img,ex,ey,sz,e.face<0,.7);cx.globalCompositeOperation='source-over'}EANIM.end(e,ex,ey,sz,X,Y,glow);
+  if(e.elite||e.boss){cx.fillStyle='#c8323a55';cx.fillRect(X(fxEx),Y(e.y+e.h-1),fxSz*Z,2*Z)}if(e.boss||e.dread){if(e.dread){cx.textAlign='center';cx.font=`bold ${4*Z}px "Courier New",monospace`;cx.fillStyle=tick%20<10?'#ff3a6a':'#6a2038';cx.fillText('DREAD',X(ex+sz/2),Y(ey-3));cx.textAlign='left'}const dm=e.ai=='demon',ph=e.phase||1,ac=e.dread?'rgba(60,8,20,.55)':dm?(ph==3?'rgba(255,40,40,.55)':ph==2?'rgba(255,110,30,.45)':'rgba(150,40,200,.45)'):e.ai=='lich'?'rgba(80,255,190,.35)':e.ai=='dking'?'rgba(255,90,30,.4)':'rgba(255,40,30,.3)';cx.globalCompositeOperation='lighter';glow(X(fxEx+fxSz/2),Y(fxEy+fxSz/2),fxSz*.8*Z*(1+.06*Math.sin(tick/8)),ac);if(e.dread)glow(X(ex+sz/2),Y(ey+sz/2),sz*1.05*Z*(1+.04*Math.sin(tick/6)),'rgba(20,4,12,.4)');cx.globalCompositeOperation='source-over';if(dm&&ph>1&&tick%3==0)L.parts.push({x:ex+Math.random()*sz,y:ey+sz*.3+Math.random()*sz*.6,vx:(Math.random()-.5)*.4,vy:-.6-Math.random()*.6,life:30,c:Math.random()<.5?'#ff8a2a':'#ffd24a'})}e._img=img;e._ex=ex;e._ey=ey;e._sz=sz;EANIM.begin(e,ex,ey,sz,X,Y);if(e.boss||e.dread){const dm=e.ai=='demon',ph=e.phase||1,rim=rimOf(img,e.dread?'#4a1020':dm?(ph==3?'#ff6a4a':'#e0a0ff'):'#ffb070');for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])spr(rim,ex+ox,ey+oy,sz,(typeof mobDrawFace==='function'?mobDrawFace(e):e.face)<0,(L.dark?.85:.45)+.2*Math.sin(tick/6))}spr(img,ex,ey,sz,(typeof mobDrawFace==='function'?mobDrawFace(e):e.face)<0,e.alpha??1);
+  if(tick-e.fl<3||(tele&&tick%6<3)){cx.globalCompositeOperation='lighter';spr(img,ex,ey,sz,(typeof mobDrawFace==='function'?mobDrawFace(e):e.face)<0,.7);cx.globalCompositeOperation='source-over'}EANIM.end(e,ex,ey,sz,X,Y,glow);
   if(!(e.boss||(e.elite&&F&&F.cur&&F.cur.kind=='boss'))){cx.save();cx.textAlign='center';cx.font=`bold ${Math.max(9,Math.round(Z*2.2))}px "Courier New",monospace`;const nx=X(e.x+e.w/2),ny=Y(ey-7),ml=e.dread?dreadModLabel(e):'',label=ml?e.n+' \u00b7 '+ml:e.n;cx.fillStyle='#000';cx.fillText(label,nx+1,ny+1);cx.fillStyle=e.dread&&ml?'#8a4058':'#f2e2c0';cx.fillText(label,nx,ny);cx.restore();const bw=Math.max(e.w,12)*Z,bx=X(e.x+e.w/2)-bw/2;cx.fillStyle='#000';cx.fillRect(bx,Y(ey-3),bw,Math.max(2,Z));cx.fillStyle='#e33';cx.fillRect(bx,Y(ey-3),bw*Math.max(0,e.hp)/Math.max(1,e.mhp),Math.max(2,Z))}}
  cx.globalCompositeOperation='lighter';for(const s of L.shots.concat(L.pshots))glow(X(s.x+3),Y(s.y+3),10*Z,s.s=='orb'?'rgba(176,90,224,.6)':s.s=='ice'?'rgba(111,232,255,.6)':s.s=='axe'?'rgba(232,236,244,.4)':'rgba(255,138,42,.6)');
  for(const b of L.bolts){if(tick-b.t>12)continue;cx.strokeStyle='#6fe8ff';cx.lineWidth=Z*1.5;cx.beginPath();cx.moveTo(X(b.x1),Y(b.y1));for(let i=1;i<6;i++)cx.lineTo(X(b.x1+(b.x2-b.x1)*i/6+(Math.random()-.5)*8),Y(b.y1+(b.y2-b.y1)*i/6+(Math.random()-.5)*8));cx.lineTo(X(b.x2),Y(b.y2));cx.stroke()}
@@ -1514,6 +1514,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+{id:'koboldpushfix',date:'Dec 14, 2026',t:'Kobold push facing holds steady',d:'Imp and Kobold no longer flip and flash walk frame 0 while stuck pushing against you — a facing flip that reverses within 2 ticks stays on the old face and goes idle. Real turns still flip. Saves, hitboxes, timing, and HP are unchanged.'},
 {id:'enemyanimbatch1qa',date:'Dec 14, 2026',t:'Enemy anim QA polish',d:'Elite Imp hurt and death keep their horns and armor overlay. Chasing walk no longer flickers after a hit flash. Imp and Kobold stuck against you fall back to idle instead of holding a walk frame. Saves, hitboxes, timing, and HP are unchanged.'},
 {id:'enemyanimbatch1',date:'Dec 14, 2026',t:'Enemy hurt, death, and walk cycles',d:'Hellhound, Vampire Bat, Hellspawn Imp, Undead Knight, and Kobold Raider now play approved hurt and death frames. Bat idle wings are brighter. Imp and Kobold walk cycles advance with distance (patrol foot-locked, chase a touch slower); Imp idle feet are redrawn and planted. Brute and elite Imp overlays follow the walk bob and keep the new feet. Hitboxes, damage, speeds, AI, boss code, parry stun, and saves are unchanged.'},
 {id:'animreadability',date:'Dec 14, 2026',t:'Animation readability pass',d:'Boss hurt/death sheets are re-padded to idle texel size with feet on the idle foot row; contact swings line up with the 8-tick fuse (orange hitbox removed); dread ring gets its own 24-tick tell; hit flash is ~3 ticks and skips squash when a hurt pose plays; particles are whole-pixel with a ~300 cap. Boss glow and ground bar stay idle-sized across hurt/death; death ghosts keep feet planted while fading (no vertical lift). Lich idle/hurt/death get a 2px transparent bottom pad so feet leave the frame edge without changing scale or ground line. Hitboxes, damage, fuse length, hitstop, screen shake, boss HP, and saves are unchanged.'},
@@ -4575,7 +4576,8 @@ function anim6PaletteReport(baseBag){const out=[];if(typeof NPCF!=='object')retu
 
 // Goblin-family distance walk (batch 1). Draw-only frame pick; speeds/AI unchanged.
 function walkAnimKey(e){if(!e)return null;if(e.s==='goblin'||e.s==='brute')return 'goblin';if(e.s==='kobold')return 'kobold';return null}
-function resetWalkDist(e){if(!e)return;e.wd=0;e.wPrev=e.x;e._wFace=e.face||e.dir||0}
+function mobDrawFace(e){return (walkAnimKey(e)&&e._wFace!=null)?e._wFace:e.face}
+function resetWalkDist(e){if(!e)return;e.wd=0;e.wPrev=e.x;e._wFace=e.face||e.dir||0;e._wFacePend=null}
 function stepWalkDist(e){
  if(!walkAnimKey(e))return;
  if(e.wPrev==null)e.wPrev=e.x;
@@ -4585,10 +4587,17 @@ function stepWalkDist(e){
  e._walkChase=!!(ag||Math.abs(e.vx||0)>0.8);
  const hurt=e.fl>=0&&(tick-e.fl)<3;
  const stop=Math.abs(e.vx||0)<0.05;
- const turn=e._wFace!=null&&face&&e._wFace!==face;
  // L2: hold e.wd across the hurt flash so walk does not jump back to frame 0
- if(hurt){e.wPrev=e.x;e._wFace=face;return}
- if(turn||stop||!e.ground||(e.hop|0)>0||(e.kb|0)>0||(e.stunT|0)>0||e.hidden||(e.tele|0)>0||(e.st&&e.st!=='idle')||e.rsp){
+ if(hurt){e.wPrev=e.x;e._wFace=face;e._wFacePend=null;return}
+ // L4: facing flip that reverses within 2 ticks = stall (keep prior face, idle — no W0). Hold >2 ticks = real turn.
+ if(e._wFacePend!=null){
+  if((e.hop|0)>0||(e.kb|0)>0||(e.stunT|0)>0||e.hidden||(e.tele|0)>0||(e.st&&e.st!=='idle')||e.rsp){
+   e._wFacePend=null;e.wd=0;e.wPrev=e.x;e._wFace=face;return}
+  if(!face||face===e._wFace){e._wFacePend=null;e.wd=0;e.wPrev=e.x;e._wdMovedT=tick-4;return}
+  if((tick-e._wFacePendT)>2){e._wFace=e._wFacePend;e._wFacePend=null;e.wd=0;e.wPrev=e.x;return}
+  e.wd=0;e.wPrev=e.x;e._wdMovedT=tick-4;return}
+ if(e._wFace!=null&&face&&e._wFace!==face){e._wFacePend=face;e._wFacePendT=tick;e.wd=0;e.wPrev=e.x;e._wdMovedT=tick-4;return}
+ if(stop||!e.ground||(e.hop|0)>0||(e.kb|0)>0||(e.stunT|0)>0||e.hidden||(e.tele|0)>0||(e.st&&e.st!=='idle')||e.rsp){
   e.wd=0;e.wPrev=e.x;e._wFace=face;return}
  const moved=Math.abs(e.x-e.wPrev);
  if(moved>0){e.wd=(e.wd||0)+moved;e._wdMovedT=tick}
