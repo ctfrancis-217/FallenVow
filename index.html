@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-19-telegraph-pose-pass';
+const BUILD='2026-12-19-telegraph-pose-pass-2';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -964,8 +964,8 @@ function drawHaz(X,Y,glow){cx.globalCompositeOperation='lighter';for(const h of 
    const mx=e.x+e.w/2,fy=e.y+e.h,st=e.st,area=st=='slam'||st=='leap'||st=='pop'||st=='ring'||st=='screech'||st=='darkwave'||st=='dive';
    const fire=st=='breath'||st=='fire'||st=='meteor'||st=='poison'||st=='gust',magic=st=='ring'||st=='screech'||st=='darkwave'||st=='spiral'||st=='laser'||st=='summon'||st=='crown'||st=='eclipse'||st=='fan'||st=='blink'||st=='cast';
    const rgb=fire?[255,138,42]:magic?[176,90,224]:[224,64,58],rgba=(a)=>`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
-   // "!" only when no ground ring (body cue); suppressed whenever a ground ellipse/beam is shown
-   if(!area){cx.font=`bold ${6*Z}px "Courier New",monospace`;cx.textAlign='center';cx.fillStyle=tick%6<3?rgba(.95):rgba(.55);cx.fillText('!',X(e.x+e.w/2),Y(e.y-4))}
+   // "!" only when no ground ring (body cue); suppressed for area tells and meteor (L.haz floor warnings)
+   if(!(area||st=='meteor')){cx.font=`bold ${6*Z}px "Courier New",monospace`;cx.textAlign='center';cx.fillStyle=tick%6<3?rgba(.95):rgba(.55);cx.fillText('!',X(e.x+e.w/2),Y(e.y-4))}
    if(area){cx.globalCompositeOperation='lighter';
     if(st=='slam'||st=='leap'||st=='pop'){const rw=st=='slam'?42:st=='leap'?34:24;cx.fillStyle=rgba(.35+.3*Math.sin(tick/3));cx.beginPath();cx.ellipse(X(mx),Y(fy-1),rw*Z,4.5*Z,0,0,7);cx.fill();cx.strokeStyle=rgba(.45+.25*Math.sin(tick/2));cx.lineWidth=Math.max(1,1.5*Z);cx.beginPath();cx.ellipse(X(mx),Y(fy-1),rw*Z,4.5*Z,0,0,7);cx.stroke()}
     else if(st=='ring'||st=='screech'||st=='darkwave'){const tm=e._tm||30,k=1-e.tele/Math.max(1,tm),rr=(st=='darkwave'?26:22)+k*14;cx.strokeStyle=rgba(.4+.3*Math.sin(tick/2));cx.lineWidth=Math.max(1,2*Z);cx.beginPath();cx.ellipse(X(mx),Y(e.y+e.h/2),rr*Z,rr*.55*Z,0,0,7);cx.stroke()}
