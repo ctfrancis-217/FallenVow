@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-19-player-anim-polish';
+const BUILD='2026-12-19-telegraph-pose-pass';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -959,13 +959,17 @@ function drawHaz(X,Y,glow){cx.globalCompositeOperation='lighter';for(const h of 
   else{glow(X(h.x+h.w/2),Y(h.y+h.h/2),(h.w+6)*Z,'rgba(255,120,30,.55)');cx.fillStyle=tick%4<2?'#ffd24a':'#ff8a2a';cx.fillRect(X(h.x+2),Y(h.y+h.h-4-(tick%3)),(h.w-4)*Z,(3+(tick%3))*Z)}}
  for(const l of L.lasers||[]){const x2=l.x+Math.cos(l.a)*600,y2=l.y+Math.sin(l.a)*600;cx.strokeStyle=l.warn>0?`rgba(176,90,224,${.25+.2*Math.sin(tick/2)})`:'#e0a0ff';cx.lineWidth=(l.warn>0?1:6)*Z;cx.beginPath();cx.moveTo(X(l.x),Y(l.y));cx.lineTo(X(x2),Y(y2));cx.stroke();if(l.warn<=0){cx.strokeStyle='#ffffff';cx.lineWidth=2*Z;cx.stroke()}}
  cx.globalCompositeOperation='source-over';for(const e of L.mobs){if(e.spear){cx.fillStyle='#e8ecf4';cx.fillRect(X(e.spear.x),Y(e.spear.y+2),e.spear.w*Z,Z)}if(e.tail){cx.fillStyle='rgba(255,90,58,.5)';cx.fillRect(X(e.tail.x),Y(e.tail.y),e.tail.w*Z,e.tail.h*Z)}
-  if(e.tele>0&&e.st!='idle'&&e.st!='phase'){cx.font=`bold ${6*Z}px "Courier New",monospace`;cx.textAlign='center';cx.fillStyle=tick%6<3?'#ffd24a':'#ff3030';cx.fillText('!',X(e.x+e.w/2),Y(e.y-4));
-   // Area attack floor/beam previews (tele lengths unchanged; melee windups keep ! only)
-   const a=.22+.22*Math.sin(tick/3),mx=e.x+e.w/2,fy=e.y+e.h,area=e.st=='slam'||e.st=='leap'||e.st=='pop'||e.st=='ring'||e.st=='screech'||e.st=='darkwave'||e.st=='dive';
+  if(e.tele>0&&e.st!='idle'&&e.st!='phase'){
+   // Two cues max: body (pose or !) + one ground ring. Colors from PAL — melee #e0403a, magic #b05ae0, fire #ff8a2a.
+   const mx=e.x+e.w/2,fy=e.y+e.h,st=e.st,area=st=='slam'||st=='leap'||st=='pop'||st=='ring'||st=='screech'||st=='darkwave'||st=='dive';
+   const fire=st=='breath'||st=='fire'||st=='meteor'||st=='poison'||st=='gust',magic=st=='ring'||st=='screech'||st=='darkwave'||st=='spiral'||st=='laser'||st=='summon'||st=='crown'||st=='eclipse'||st=='fan'||st=='blink'||st=='cast';
+   const rgb=fire?[255,138,42]:magic?[176,90,224]:[224,64,58],rgba=(a)=>`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+   // "!" only when no ground ring (body cue); suppressed whenever a ground ellipse/beam is shown
+   if(!area){cx.font=`bold ${6*Z}px "Courier New",monospace`;cx.textAlign='center';cx.fillStyle=tick%6<3?rgba(.95):rgba(.55);cx.fillText('!',X(e.x+e.w/2),Y(e.y-4))}
    if(area){cx.globalCompositeOperation='lighter';
-    if(e.st=='slam'||e.st=='leap'||e.st=='pop'){const rw=e.st=='slam'?42:e.st=='leap'?34:24;cx.fillStyle=`rgba(255,80,40,${.35+.3*Math.sin(tick/3)})`;cx.beginPath();cx.ellipse(X(mx),Y(fy-1),rw*Z,4.5*Z,0,0,7);cx.fill();cx.strokeStyle=`rgba(255,120,60,${.45+.25*Math.sin(tick/2)})`;cx.lineWidth=Math.max(1,1.5*Z);cx.beginPath();cx.ellipse(X(mx),Y(fy-1),rw*Z,4.5*Z,0,0,7);cx.stroke();if(e.st=='slam'){for(const d of[-1,1]){cx.fillStyle=`rgba(255,70,40,${.28+.22*Math.sin(tick/3)})`;cx.beginPath();cx.ellipse(X(mx+d*30),Y(fy-1),18*Z,3*Z,0,0,7);cx.fill()}}}
-    else if(e.st=='ring'||e.st=='screech'||e.st=='darkwave'){const tm=e._tm||30,k=1-e.tele/Math.max(1,tm),rr=(e.st=='darkwave'?26:22)+k*14;cx.strokeStyle=`rgba(200,40,70,${.4+.3*Math.sin(tick/2)})`;cx.lineWidth=Math.max(1,2*Z);cx.beginPath();cx.ellipse(X(mx),Y(e.y+e.h/2),rr*Z,rr*.55*Z,0,0,7);cx.stroke()}
-    else if(e.st=='dive'){const tx=P?P.x+P.w/2:mx,ty=P?P.y+P.h/2:e.y+e.h;cx.strokeStyle=`rgba(176,60,120,${.35+.3*Math.sin(tick/2)})`;cx.lineWidth=Math.max(1,2.5*Z);cx.beginPath();cx.moveTo(X(mx),Y(e.y+e.h/2));cx.lineTo(X(tx),Y(ty));cx.stroke();cx.fillStyle=`rgba(255,70,40,${.35+.25*Math.sin(tick/3)})`;cx.beginPath();cx.ellipse(X(tx),Y(ty),12*Z,3.5*Z,0,0,7);cx.fill()}
+    if(st=='slam'||st=='leap'||st=='pop'){const rw=st=='slam'?42:st=='leap'?34:24;cx.fillStyle=rgba(.35+.3*Math.sin(tick/3));cx.beginPath();cx.ellipse(X(mx),Y(fy-1),rw*Z,4.5*Z,0,0,7);cx.fill();cx.strokeStyle=rgba(.45+.25*Math.sin(tick/2));cx.lineWidth=Math.max(1,1.5*Z);cx.beginPath();cx.ellipse(X(mx),Y(fy-1),rw*Z,4.5*Z,0,0,7);cx.stroke()}
+    else if(st=='ring'||st=='screech'||st=='darkwave'){const tm=e._tm||30,k=1-e.tele/Math.max(1,tm),rr=(st=='darkwave'?26:22)+k*14;cx.strokeStyle=rgba(.4+.3*Math.sin(tick/2));cx.lineWidth=Math.max(1,2*Z);cx.beginPath();cx.ellipse(X(mx),Y(e.y+e.h/2),rr*Z,rr*.55*Z,0,0,7);cx.stroke()}
+    else if(st=='dive'){const tx=P?P.x+P.w/2:mx,ty=P?P.y+P.h/2:e.y+e.h;cx.strokeStyle=rgba(.35+.3*Math.sin(tick/2));cx.lineWidth=Math.max(1,2.5*Z);cx.beginPath();cx.moveTo(X(mx),Y(e.y+e.h/2));cx.lineTo(X(tx),Y(ty));cx.stroke();cx.fillStyle=rgba(.35+.25*Math.sin(tick/3));cx.beginPath();cx.ellipse(X(tx),Y(ty),12*Z,3.5*Z,0,0,7);cx.fill()}
     cx.globalCompositeOperation='source-over'}}
   if(e.retTele>0){const a=.28+.22*Math.sin(tick/2),cx0=e.retCx||(e.x+e.w/2),cy0=e.retCy||(e.y+e.h/2),k=1-e.retTele/Math.max(1,DMOD.retTele),rr=DMOD.retR*(.45+.55*k);cx.globalCompositeOperation='lighter';cx.strokeStyle=`rgba(120,20,40,${a+.15})`;cx.lineWidth=Math.max(1,2*Z);cx.beginPath();cx.ellipse(X(cx0),Y(cy0),rr*Z,rr*.6*Z,0,0,7);cx.stroke();cx.globalCompositeOperation='source-over'}
   if(e.dreadTele>0){const k=1-e.dreadTele/24,mx=e.x+e.w/2,fy=e.y+e.h,rr=10+k*18,a=.3+.25*Math.sin(tick/3);cx.globalCompositeOperation='lighter';cx.strokeStyle=tick%8<4?`rgba(232,236,244,${a+.2})`:`rgba(74,16,32,${a+.25})`;cx.lineWidth=Math.max(1,2*Z);cx.beginPath();cx.ellipse(X(mx),Y(fy-1),rr*Z,rr*.45*Z,0,0,7);cx.stroke();cx.fillStyle=tick%8<4?`rgba(255,58,106,${.12+.1*k})`:`rgba(74,16,32,${.18+.12*k})`;cx.beginPath();cx.ellipse(X(mx),Y(fy-1),(rr*.55)*Z,(rr*.25)*Z,0,0,7);cx.fill();cx.globalCompositeOperation='source-over'}
@@ -1093,7 +1097,7 @@ function drawLevel(){const vw=VW/Z,vh=VH/Z,LW=L.w*8,LH=L.h*8;const ck=1-Math.pow
  drawHaz(X,Y,glow);for(const e of L.mobs){if(e.hidden){cx.fillStyle='#5a3a1a';cx.fillRect(X(e.x-2),Y(e.y+e.h-2),(e.w+4)*Z,2*Z);if(e.tele>0&&tick%6<3){cx.fillStyle='#ffd24a';cx.fillRect(X(e.x),Y(e.y+e.h-4),e.w*Z,2*Z)}continue}cx.globalAlpha=e.alpha??1;const fr=(e.elite&&!e.boss&&ELF[e.s])||SPF[e.s+(e.s=='demon'&&e.phase>1?e.phase:'')],hurtImg=typeof hurtPoseImg=='function'?hurtPoseImg(e):null,poseImg=hurtImg||(typeof telePoseImg=='function'?telePoseImg(e):null),img=poseImg||(typeof mobHopImg==='function'?mobHopImg(e):null)||(typeof mobWalkImg==='function'?mobWalkImg(e):null)||((e.s=='dragon'&&(e.st=='fire'||(e.tele>0&&e.st!='idle')))?SPF.dragonOpen[0]:fr?fr[Math.floor(e.t/(e.ai=='fly'||e.ai=='lich'?6:10))%fr.length]:SP[e.s]),sz=(img.dsz||((img.ow||img.width)>24?16:14)*e.sc)*sprScale(img),ex=e.x+e.w/2-sz/2,ey=e.y+e.h-sz+e.sc+sprFootPad(img,sz);const tele=e.tele>0&&e.st!='idle';e._poseTag=poseImg?(poseImg.__pose||e.st):null;
   const idleImg=fr?fr[0]:img,idleSz=((idleImg.dsz||((idleImg.ow||idleImg.width)>24?16:14)*e.sc)*sprScale(idleImg)),fxSz=e.boss?idleSz:sz,fxEx=e.x+e.w/2-fxSz/2,fxEy=e.y+e.h-fxSz+e.sc+sprFootPad(e.boss?idleImg:img,fxSz);
   if(e.elite||e.boss){cx.fillStyle='#c8323a55';cx.fillRect(X(fxEx),Y(e.y+e.h-1),fxSz*Z,2*Z)}if(e.boss||e.dread){if(e.dread){cx.textAlign='center';cx.font=`bold ${4*Z}px "Courier New",monospace`;cx.fillStyle=tick%20<10?'#ff3a6a':'#6a2038';cx.fillText('DREAD',X(ex+sz/2),Y(ey-3));cx.textAlign='left'}const dm=e.ai=='demon',ph=e.phase||1,ac=e.dread?'rgba(60,8,20,.55)':dm?(ph==3?'rgba(255,40,40,.55)':ph==2?'rgba(255,110,30,.45)':'rgba(150,40,200,.45)'):e.ai=='lich'?'rgba(80,255,190,.35)':e.ai=='dking'?'rgba(255,90,30,.4)':'rgba(255,40,30,.3)';cx.globalCompositeOperation='lighter';glow(X(fxEx+fxSz/2),Y(fxEy+fxSz/2),fxSz*.8*Z*(1+.06*Math.sin(tick/8)),ac);if(e.dread)glow(X(ex+sz/2),Y(ey+sz/2),sz*1.05*Z*(1+.04*Math.sin(tick/6)),'rgba(20,4,12,.4)');cx.globalCompositeOperation='source-over';if(dm&&ph>1&&tick%3==0)L.parts.push({x:ex+Math.random()*sz,y:ey+sz*.3+Math.random()*sz*.6,vx:(Math.random()-.5)*.4,vy:-.6-Math.random()*.6,life:30,c:Math.random()<.5?'#ff8a2a':'#ffd24a'})}e._img=img;e._ex=ex;e._ey=ey;e._sz=sz;EANIM.begin(e,ex,ey,sz,X,Y);if(e.boss||e.dread){const dm=e.ai=='demon',ph=e.phase||1,rim=rimOf(img,e.dread?'#4a1020':dm?(ph==3?'#ff6a4a':'#e0a0ff'):'#ffb070');for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])spr(rim,ex+ox,ey+oy,sz,(typeof mobDrawFace==='function'?mobDrawFace(e):e.face)<0,(L.dark?.85:.45)+.2*Math.sin(tick/6))}spr(img,ex,ey,sz,(typeof mobDrawFace==='function'?mobDrawFace(e):e.face)<0,e.alpha??1);
-  if(tick-e.fl<3||(tele&&tick%6<3)){cx.globalCompositeOperation='lighter';spr(img,ex,ey,sz,(typeof mobDrawFace==='function'?mobDrawFace(e):e.face)<0,.7);cx.globalCompositeOperation='source-over'}EANIM.end(e,ex,ey,sz,X,Y,glow);
+  if(tick-e.fl<3||(tele&&!e.boss&&tick%6<3)){cx.globalCompositeOperation='lighter';spr(img,ex,ey,sz,(typeof mobDrawFace==='function'?mobDrawFace(e):e.face)<0,.7);cx.globalCompositeOperation='source-over'}EANIM.end(e,ex,ey,sz,X,Y,glow);
   if(!(e.boss||(e.elite&&F&&F.cur&&F.cur.kind=='boss'))){cx.save();cx.textAlign='center';cx.font=`bold ${Math.max(9,Math.round(Z*2.2))}px "Courier New",monospace`;const nx=X(e.x+e.w/2),ny=Y(ey-7),ml=e.dread?dreadModLabel(e):'',label=ml?e.n+' \u00b7 '+ml:e.n;cx.fillStyle='#000';cx.fillText(label,nx+1,ny+1);cx.fillStyle=e.dread&&ml?'#8a4058':'#f2e2c0';cx.fillText(label,nx,ny);cx.restore();const bw=Math.max(e.w,12)*Z,bx=X(e.x+e.w/2)-bw/2;cx.fillStyle='#000';cx.fillRect(bx,Y(ey-3),bw,Math.max(2,Z));cx.fillStyle='#e33';cx.fillRect(bx,Y(ey-3),bw*Math.max(0,e.hp)/Math.max(1,e.mhp),Math.max(2,Z))}}
  cx.globalCompositeOperation='lighter';for(const s of L.shots.concat(L.pshots))glow(X(s.x+3),Y(s.y+3),10*Z,s.s=='orb'?'rgba(176,90,224,.6)':s.s=='ice'?'rgba(111,232,255,.6)':s.s=='axe'?'rgba(232,236,244,.4)':'rgba(255,138,42,.6)');
  for(const b of L.bolts){if(tick-b.t>12)continue;cx.strokeStyle='#6fe8ff';cx.lineWidth=Z*1.5;cx.beginPath();cx.moveTo(X(b.x1),Y(b.y1));for(let i=1;i<6;i++)cx.lineTo(X(b.x1+(b.x2-b.x1)*i/6+(Math.random()-.5)*8),Y(b.y1+(b.y2-b.y1)*i/6+(Math.random()-.5)*8));cx.lineTo(X(b.x2),Y(b.y2));cx.stroke()}
@@ -1514,6 +1518,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+{id:'telegraphposepass',date:'Dec 19, 2026',t:'Enemy telegraph & attack pose pass',d:'Enemy and boss attack/tele poses no longer rotate or squash-stretch — crisp integer-pixel offsets with existing tele sheets. Telegraphs trim to two cues (body + one ground ring), color-coded melee #e0403a / magic #b05ae0 / fire #ff8a2a. Bosses drop the strobing white overlay during wind-up; "!" is suppressed when a ground ring is shown. Lich blink fade and Dread ring tell unchanged. Hitboxes, damage, AI, wind-up lengths, parry stun, sprites, and saves are unchanged.'},
 {id:'playeranimpolish',date:'Dec 19, 2026',t:'Black Knight animation polish',d:'Player hurt frames now start at frame 0 on hit and advance over the knockback window (no more tick/30 lottery). Attack strike pose appears when the hit window opens. Run cadence is 0.2×|vx| (~40 world px per 8-frame cycle, ~27 ticks/cycle at normal run) — snappier than the old 66.7 px skate without skipping frames. Movement speed, hitboxes, swing timing, damage, enemy sprites, and saves are unchanged.'},
 {id:'acolytewalk',date:'Dec 19, 2026',t:'Lich Acolyte walk cycle',d:'Lich Acolyte now plays a 6-frame walk while patroling and chasing (distance-driven at the Imp split: 1.1667 patrol / 1.5 chase). Idle returns on stop, turn, gap hop, crown cast, knockback, or hurt. Move-rocking stays on. Imp, Kobold, Hellhound, and other sprites unchanged. Hitboxes, speeds, AI, damage, timing, and saves are unchanged.'},
 {id:'ratwalk',date:'Dec 19, 2026',t:'Hellhound walk cycle',d:'Hellhound now plays a 6-frame walk while patroling and chasing (distance-driven at goblin pace). Idle returns on stop, turn, burrow, pounce, knockback, or hurt. Fire Salamander and other sprites unchanged. Hitboxes, speeds, AI, damage, timing, and saves are unchanged.'},
@@ -2730,14 +2735,14 @@ const EANIM=(function(){
     if(e.wind>0){ph='wind';k=1-e.wind/Math.max(1,MELEE_WIND)}
     else if(e._hitVis!=null&&tick-e._hitVis<8){const d=tick-e._hitVis;if(d<3){ph='atk';k=d/3}else{ph='rec';k=(d-3)/5}}}}
   if(kind=='none')ph=null;e._ph=ph;e._pk=k;e._kind=kind;return ph}
- // pose transform around the feet
+ // pose transform around the feet — attack/tele: integer translate only (tele sheets + hold); move-rock may still rotate
  function begin(e,ex,ey,sz,X,Y){const ph=phase(e),f=e.face<0?-1:1,hop=typeof hopPose==='function'&&hopPose(e),mov=Math.abs(e.vx||0)>.15&&e.ground&&!ph&&!hop;cx.save();const px=X(ex+sz/2),py=Y(ey+sz);let rot=0,sx=1,sy=1,tx=0,ty=0;
   if(mov){const w=Math.sin(e.t/4);ty=-Math.abs(w)*.8;rot=w*.035}
-  const fly=e.ai=='fly'||e.ai=='lich'||e.ai=='demon';
-  if(!hop){if(ph=='wind'){const q=ease(e._pk);const kd=e._kind;rot=-f*(kd=='slam'?.16:kd=='cast'?.06:.12)*q;sx=1+.06*q;sy=1-.08*q;tx=-f*1.8*q;if(kd=='slam'){sy=1+.07*q;sx=1-.04*q;ty=-1*q}if(e.tele>0&&e.tele<5){tx+=(tick%2?.5:-.5)}}
-  else if(ph=='atk'||ph=='hold'){const q=ph=='hold'?1:ease(e._pk*1.6);const kd=e._kind;rot=f*(kd=='slam'?.12:kd=='cast'||kd=='ring'?0:.16)*q;sx=1+.12*q;sy=1-.06*q;tx=f*(kd=='bite'||kd=='thrust'?4:2.5)*q;if(kd=='slam'){sy=1-.12*q;sx=1+.1*q}if(kd=='ring'||kd=='roar'){sx=sy=1+.08*q;tx=0}if(fly&&kd!='claw'){rot*=.5}}
-  else if(ph=='rec'){const q=1-ease(e._pk);rot=f*.06*q;sx=1+.03*q;tx=f*1*q}}
-  cx.translate(px+tx*Z,py+ty*Z);cx.rotate(rot);cx.scale(sx,sy);cx.translate(-px,-py)}
+  if(!hop){if(ph=='wind'){const q=ease(e._pk);const kd=e._kind;tx=-f*(kd=='slam'?1:kd=='cast'?1:2)*q;if(kd=='slam')ty=-1*q}
+  else if(ph=='atk'||ph=='hold'){const q=ph=='hold'?1:ease(e._pk*1.6);const kd=e._kind;tx=f*(kd=='bite'||kd=='thrust'?4:kd=='ring'||kd=='roar'?0:2)*q}
+  else if(ph=='rec'){const q=1-ease(e._pk);tx=f*1*q}}
+  if(ph){tx=Math.round(tx);ty=Math.round(ty)}
+  cx.translate(px+tx*Z,py+ty*Z);if(rot)cx.rotate(rot);if(sx!==1||sy!==1)cx.scale(sx,sy);cx.translate(-px,-py)}
  function R(X,Y,x,y,w,h,c){cx.fillStyle=c;cx.fillRect(X(x),Y(y),Math.max(1,Math.round(w*Z)),Math.max(1,Math.round(h*Z)))}
  function end(e,ex,ey,sz,X,Y,glow){cx.restore();const ph=e._ph;if(!ph)return;const f=e.face<0?-1:1,k=e._pk,kd=e._kind,mx=ex+sz/2,fx=ex+sz/2+f*sz*.42,hy=ey+sz*.48,c=COL[kd]||'#fff';
   cx.globalCompositeOperation='lighter';const sm=Math.min(3,Math.max(1,sz/18));cx.save();if(sm>1){const ax=X(kd=='slam'||kd=='ring'?mx:fx),ay=Y(kd=='slam'?ey+sz:hy);cx.translate(ax,ay);cx.scale(sm,sm);cx.translate(-ax,-ay)}
@@ -2746,7 +2751,7 @@ const EANIM=(function(){
    else if(kd=='breath'){glow(X(fx),Y(ey+sz*.38),(3+q*8)*Z,'rgba(255,120,30,.7)');if(tick%2)R(X,Y,fx+f*1,ey+sz*.38,.8,.8,'#ffd24a')}
    else if(kd=='slam'){glow(X(mx-f*sz*.2),Y(ey+sz*.15),(3+q*6)*Z,'rgba(255,180,90,.5)');R(X,Y,mx-f*sz*.2,ey+sz*.12,1,1,'#fff6e0')}
    else{const gx=mx-f*sz*.35,gy=ey+sz*.3;if(q>.4){const s=(q-.4)*4;R(X,Y,gx-s/2,gy,s,.5,'#ffffff');R(X,Y,gx,gy-s/2,.5,s,'#ffffff')}glow(X(gx),Y(gy),(2+q*5)*Z,'rgba(255,240,220,.35)')}
-   if(e.tele>0&&e.tele<8&&!e.boss){R(X,Y,mx-.5,ey-4,1,2,'#ffd24a');R(X,Y,mx-.5,ey-1.5,1,.8,'#ffd24a')}}
+   if(e.tele>0&&e.tele<8&&!e.boss){const st=e.st,area=st=='slam'||st=='leap'||st=='pop'||st=='ring'||st=='screech'||st=='darkwave'||st=='dive';if(!area){R(X,Y,mx-.5,ey-4,1,2,'#ffd24a');R(X,Y,mx-.5,ey-1.5,1,.8,'#ffd24a')}}}
   else{const q=ph=='rec'?1-k:ph=='hold'?.8:1,a=Math.max(0,q);cx.globalAlpha=a;
    if(kd=='swing'||kd=='thrust'){const n=10,r=sz*.55;for(let i=0;i<n;i++){const t0=ph=='atk'?Math.min(1,k*1.5):1,ang=-1.3+2.4*(i/n)*t0;const w=1.4-i*.08;const x=mx+f*Math.cos(ang)*r,y=hy+Math.sin(ang)*r*.9;R(X,Y,x-w/2,y-w/2,w,w,i>n*.6?'#ffffff':c)}if(kd=='thrust')for(let i=0;i<6;i++)R(X,Y,fx+f*i*1.6,hy-.3,1.4,.6,i<3?'#ffffff':'#9aa3b8')}
    else if(kd=='bite'){const o=(1-Math.min(1,k*2))*3;for(let i=0;i<4;i++){R(X,Y,fx+f*(1+i),hy-2-o+i*.4,.8,.8,'#ffffff');R(X,Y,fx+f*(1+i),hy+2+o-i*.4,.8,.8,'#ffffff')}glow(X(fx+f*3),Y(hy),6*Z,'rgba(255,60,60,.45)')}
@@ -4867,29 +4872,25 @@ function telePoseImg(e){
   e._wasG=e.ground?1:0;
  }
 
- // Improve existing begin() — posed squash around feet, secondary lag tilt, pixel snap. No physics writes.
+ // Improve existing begin() — attack/tele: integer translate only (no rotate/squash); move-rock + hit squash kept. No physics writes.
  {const _begin=EANIM.begin,_phase=EANIM.phase;
   EANIM.begin=function(e,ex,ey,sz,X,Y){
    stepEnemySec(e);
    const ph=_phase(e),f=e.face<0?-1:1,hop=typeof hopPose==='function'&&hopPose(e),mov=Math.abs(e.vx||0)>.15&&e.ground&&!ph&&!hop;
    cx.save();const px=X(ex+sz/2),py=Y(ey+sz);let rot=0,sx=1,sy=1,tx=0,ty=0;
-   const lag=e._lag|0;if(lag){rot+=f*lag*.018;tx-=f*lag*.35}
+   const lag=e._lag|0;if(lag){if(!ph)rot+=f*lag*.018;tx-=f*lag*.35}
    if(mov){const w=Math.sin(e.t/4);ty=-Math.abs(w)*.8;rot+=w*.035}
-   const fly=e.ai=='fly'||e.ai=='lich'||e.ai=='demon';
    const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
-   // Hop poses own their silhouette — no attack/tele stretch or landing squash.
-   if(!hop){if(ph=='wind'){const q=ease(e._pk);const kd=e._kind;rot+=-f*(kd=='slam'?.16:kd=='cast'?.06:.12)*q;sx=1+.06*q;sy=1-.08*q;tx+=-f*1.8*q;if(kd=='slam'){sy=1+.1*q;sx=1-.06*q;ty=-1.2*q}if(e.tele>0&&e.tele<5){tx+=(tick%2?.5:-.5)}}
-   else if(ph=='atk'||ph=='hold'){const q=ph=='hold'?1:ease(e._pk*1.6);const kd=e._kind;rot+=f*(kd=='slam'?.12:kd=='cast'||kd=='ring'?0:.16)*q;sx=1+.12*q;sy=1-.06*q;tx+=f*(kd=='bite'||kd=='thrust'?4:2.5)*q;
-    // discrete 1–2 frame slam contact squash (posed, not tweened)
-    if(kd=='slam'){if(ph=='atk'&&(e._pk||0)<.35){sx=1.16;sy=.84}else{sy=1-.12*q;sx=1+.1*q}}
-    if(kd=='ring'||kd=='roar'){sx=sy=1+.08*q;tx=0}if(fly&&kd!='claw'){rot*=.5}}
-   else if(ph=='rec'){const q=1-ease(e._pk);rot+=f*.06*q;sx=1+.03*q;tx+=f*1*q;
-    if(e._kind=='slam'&&q>.6){sx=1.1;sy=.9}} // settle overshoot after slam
-   // hit-contact posed squash within flash window — skip when a hurt pose already plays
-   if(e._sqT>0){sx=e._sqSx||sx;sy=e._sqSy||sy}
-   else if(e.fl>=0&&tick-e.fl<3&&!(typeof hurtPoseImg==='function'&&hurtPoseImg(e))){sx=1.1;sy=.9}}
-   sx=snap(sx);sy=snap(sy);tx=Math.round(tx*2)/2;ty=Math.round(ty*2)/2;
-   cx.translate(px+tx*Z,py+ty*Z);cx.rotate(rot);cx.scale(sx,sy);cx.translate(-px,-py);
+   // Hop poses own their silhouette. Attack/tele: integer offset only — tele sheets carry the strike silhouette.
+   if(!hop){if(ph=='wind'){const q=ease(e._pk);const kd=e._kind;tx+=-f*(kd=='slam'?1:kd=='cast'?1:2)*q;if(kd=='slam')ty=-1*q}
+   else if(ph=='atk'||ph=='hold'){const q=ph=='hold'?1:ease(e._pk*1.6);const kd=e._kind;tx+=f*(kd=='bite'||kd=='thrust'?4:kd=='ring'||kd=='roar'?0:2)*q}
+   else if(ph=='rec'){const q=1-ease(e._pk);tx+=f*1*q}
+   // hit/landing squash outside attack/tele so strike poses stay on the integer pixel grid
+   if(!ph){if(e._sqT>0){sx=e._sqSx||sx;sy=e._sqSy||sy}
+   else if(e.fl>=0&&tick-e.fl<3&&!(typeof hurtPoseImg==='function'&&hurtPoseImg(e))){sx=1.1;sy=.9}}}
+   if(ph){tx=Math.round(tx);ty=Math.round(ty)}else{tx=Math.round(tx*2)/2;ty=Math.round(ty*2)/2}
+   sx=snap(sx);sy=snap(sy);
+   cx.translate(px+tx*Z,py+ty*Z);if(rot)cx.rotate(rot);if(sx!==1||sy!==1)cx.scale(sx,sy);cx.translate(-px,-py);
   }}
 
  // Weapon sway / trail — visual only (idleWepAng + brief trail offset). Hitboxes use wepAng during atk which ignores idle.
