@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-19-boss-camera-framing-2';
+const BUILD='2026-12-19-boss-camera-framing-3';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -1081,8 +1081,8 @@ function drawBG(camX,camY,vw,vh,X,Y,glow){if(!L.bg||L.bg.lw!==L.w){buildBG();L.b
  cx.globalCompositeOperation='source-over'}
 
 function drawLevel(){const vw=VW/Z,vh=VH/Z,LW=L.w*8,LH=L.h*8;const ck=1-Math.pow(.86,Math.min(4,FDT/16.667));L.look=(L.look||0)+((P.face*14+P.vx*6)-(L.look||0))*ck*.6;if(L.cam==null||isNaN(L.cam))L.cam=P.x+3-vw/2;L.cam+=(P.x+3-vw/2+L.look-L.cam)*ck;if(L.cyF==null)L.cyF=P.y;{const dy=P.y-L.cyF;if(P.ground||dy>20||dy<-36)L.cyF+=(dy-(P.ground?0:Math.sign(dy)*(dy>0?20:36)))*ck*.8}let camX=LW<vw?(LW-vw)/2:Math.max(0,Math.min(LW-vw,L.cam)),camY=LH<vh?(LH-vh)/2:Math.max(0,Math.min(LH-vh,L.cyF-vh/2));
- // Tall flyers (Lich; Dragon King while flying): soft-pull camY up to keep sprite tops on-screen, never past player bottom margin. gking/demon/non-boss untouched.
- {let wantPull=0;const tall=L.mobs&&L.mobs.find(e=>e.boss&&e.hp>0&&(e.ai==='lich'||(e.ai==='dking'&&e.st==='fly')));
+ // Tall flyers (Lich; Dragon King while flying or still airborne after fly): soft-pull camY up to keep sprite tops on-screen, never past player bottom margin. gking/demon/non-boss untouched.
+ {let wantPull=0;const tall=L.mobs&&L.mobs.find(e=>e.boss&&e.hp>0&&(e.ai==='lich'||(e.ai==='dking'&&(e.st==='fly'||!e.ground))));
   if(tall){const fr=SPF[tall.s+(tall.s=='demon'&&tall.phase>1?tall.phase:'')]||SPF[tall.s],hurtImg=typeof hurtPoseImg=='function'?hurtPoseImg(tall):null,poseImg=hurtImg||(typeof telePoseImg=='function'?telePoseImg(tall):null),img=poseImg||((tall.s=='dragon'&&(tall.st=='fire'||(tall.tele>0&&tall.st!='idle')))?SPF.dragonOpen[0]:fr?fr[Math.floor(tall.t/(tall.ai=='lich'?6:10))%fr.length]:SP[tall.s]),sz=(img.dsz||((img.ow||img.width)>24?16:14)*(tall.sc||1))*sprScale(img);let bossTop=tall.y+tall.h-sz+(tall.sc||1)+sprFootPad(img,sz)-1;if(tall._ey!=null)bossTop=Math.min(bossTop,tall._ey-1);
    const wantCamY=bossTop-4;if(wantCamY<camY){const minCamY=(P.y+P.h)-vh+3;wantPull=Math.max(0,camY-Math.max(wantCamY,minCamY))}}
   if(L.cyBossPull==null)L.cyBossPull=0;const pullRate=tall?(wantPull>L.cyBossPull?2.5:.5):.9;L.cyBossPull+=(wantPull-L.cyBossPull)*ck*pullRate;if(L.cyBossPull>0.05){camY-=L.cyBossPull;camY=Math.max(camY,(P.y+P.h)-vh+3)}else L.cyBossPull=0}
