@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-22-aegis-parry-fix';
+const BUILD='2026-12-22-boss-contact-block';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -978,7 +978,7 @@ function drawHaz(X,Y,glow){cx.globalCompositeOperation='lighter';for(const h of 
   if(e.stunT>0){const sx=X(e.x+e.w/2),sy=Y(e.y-6);cx.fillStyle='#ffe27a';cx.font=`bold ${Math.max(9,3*Z)}px "Courier New",monospace`;cx.textAlign='center';cx.fillText('STUN',sx,sy);cx.fillStyle='#fff6c0';const a=tick*.45;for(let i=0;i<3;i++){const aa=a+i*2.1;cx.fillRect(sx+Math.cos(aa)*7*Z,sy-7*Z+Math.sin(aa)*3*Z,Math.max(2,Z),Math.max(2,Z))}}}
  if(L.dark){const g=cx.createRadialGradient(X(P.x+3),Y(P.y+4),60*Z,X(P.x+3),Y(P.y+4),150*Z);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(6,0,12,.85)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}}
 
-function stepBodyHits(){for(const e of L.mobs){if(e.hidden||e.stunT>0){e.wind=0;continue}if(!ov(P,e)){e.wind=0;continue}if(e.boss||e.minboss){hurt(e.dmg,e.x+e.w/2,{e,melee:1});continue}if(P.inv>0||(P.blockT>0&&!(P.parryT>0))){e.wind=0;continue}if(!e.wind)e.wind=MELEE_WIND;else e.wind--;if(e.wind<=0){e.wind=0;e._hitVis=tick;hurt(e.dmg,e.x+e.w/2,{e,melee:1})}}}
+function stepBodyHits(){for(const e of L.mobs){if(e.hidden||e.stunT>0){e.wind=0;continue}if(!ov(P,e)){e.wind=0;continue}if(e.boss||e.minboss){hurt(e.dmg,e.x+e.w/2,e.melee?{e,melee:1}:null);continue}if(P.inv>0||(P.blockT>0&&!(P.parryT>0))){e.wind=0;continue}if(!e.wind)e.wind=MELEE_WIND;else e.wind--;if(e.wind<=0){e.wind=0;e._hitVis=tick;hurt(e.dmg,e.x+e.w/2,{e,melee:1})}}}
 function hopClear(e){const tx=Math.floor((e.x+e.w/2)/8),ty=Math.floor(e.y/8);return ty>1&&!solid(tx,ty-1)&&!solid(tx,ty-2)}
 function hopLand(e,dir){const tx=Math.floor((e.x+e.w/2)/8),ty=Math.floor((e.y+e.h-1)/8),d=dir>0?1:-1;if(!hopClear(e)||solid(tx+d,ty-2))return 0;
  for(let i=1;i<=4;i++){const x=tx+d*i;if(x<1||x>=L.w-1)return 0;for(let y=ty-4;y<=ty+1;y++){if(y<1||y>=L.h-1)continue;const t=tileAt(x,y);if((t==0||t==3)&&(solid(x,y+1)||tileAt(x,y+1)==2)&&!solid(x,y-1))return 1}}return 0}
@@ -1523,6 +1523,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+{id:'bosscontactblock',date:'Dec 22, 2026',t:'Aegis Shard blocks passive boss contact',d:'Aegis Shard now blocks passive boss/miniboss body contact without stunning: only active boss melee (charge, dive, lunge, tail, hellslash) still passes a melee source into the parry check. Timed parries on those attacks and on regular enemy contact still stun; post-parry barrier blocks still deal 0 damage with no stun. MELEE_WIND, boss special melee, hitboxes, boss HP, speeds, sprites, and saves are unchanged.'},
 {id:'aegisparryfix',date:'Dec 22, 2026',t:'Aegis Shard parry stun on contact',d:'Aegis Shard\'s 0.2s parry window now stuns contact/physical attackers again: the barrier block no longer clears the contact fuse before the strike can reach the parry check, and contact hits pass a melee source so tryParryMelee can fire. After the parry window ends, the barrier still blocks without stunning. Parry stun length, MELEE_WIND, hitboxes, boss HP, speeds, sprites, and saves are unchanged.'},
 {id:'fiendbrutedrakekhd',date:'Dec 22, 2026',t:'Winged Fiend, Demon Brute & Drake Knight hurt/death sheets',d:'Winged Fiend, Demon Brute, and Drake Knight now use approved batch-5 hurt (2f) and death (3f) sheets. EA_SWAP copies idle metadata so frames draw at live scale; canvas, offsets, anchors, hitboxes, AI, timing, and saves are unchanged.'},
 {id:'salamwyvernhd',date:'Dec 22, 2026',t:'Fire Salamander & Wyvern hurt/death sheets',d:'Fire Salamander and Wyvern now use approved batch-4 hurt (2f) and death (3f) sheets. EA_SWAP copies idle metadata so frames draw at live scale; canvas, offsets, anchors, hitboxes, AI, timing, and saves are unchanged.'},
