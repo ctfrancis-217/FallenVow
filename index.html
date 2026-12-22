@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-22-enemy-turn-facing-fix';
+const BUILD='2026-12-22-contact-fuse-15';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -794,7 +794,7 @@ function openChest(c){if(c.open)return;if(c.kind=='fairy'){if(c.fail){log('This 
  if(c.kind=='fairy')gainRelic(randRelic(['uncommon','rare']));else if(c.big||R(5)==0)gainRelic(randRelic(['common','uncommon']));else if(R(2)&&Math.random()<DROPM()){P.pots++;log('...and a Healing Draught.','#f6f')}if(c.kind!='fairy'&&!isModal())maybeWeapon(c.big?.22:.12)}
 const MV={run:1.5,gAcc:.38,gDec:.5,turn:.8,aAcc:.3,aDec:.1,overDec:.06,grav:.24,fallGrav:.31,apexG:.5,apexV:.75,fallCap:5,fastFall:6.2,jumpV:-4.4,cutV:-1.3,dropDelay:4,minJump:5,coyote:7,buffer:8,dashT:11,dashV:4,dashCarry:1.35,dashBuf:6,atkBuf:8,atkT:14,atkCD:18,lunge:.7,atkMove:.85,hitstop:3,corner:3,ledge:4};
 const POGO_VY=-4.8,ECHO_SPUR_ICD=20;
-const DASH_IFRAMES=9,MELEE_WIND=8;
+const DASH_IFRAMES=9,MELEE_WIND=15;
 function applyPogo(){P.vy=POGO_VY;P.canDash=1;P.airJ=1;P.atkT=5;P.chainLeft=0;{const gm=glyphMpPogo();if(gm>0){P.mp=Math.min(P.mmp,P.mp+gm);L.fx.push({x:P.x+3,y:P.y-8,t:tick,s:'+'+gm+' MP',c:'#8a9bb8'})}}if(has('echospur')&&!(P.echoIcd>0)){P.dashCD=0;P.canDash=1;P.echoIcd=ECHO_SPUR_ICD;burst(P.x+3,P.y+P.h,'#9aa3b8',6);L.fx.push({x:P.x+3,y:P.y-6,t:tick,s:'DASH',c:'#c8d0e0'})}}
 const approach=(v,t,a)=>v<t?Math.min(t,v+a):Math.max(t,v-a);
 function freeBox(x,y,w,h){for(let ty=Math.floor(y/8);ty<=Math.floor((y+h-.01)/8);ty++)for(let tx=Math.floor(x/8);tx<=Math.floor((x+w-.01)/8);tx++)if(solid(tx,ty))return false;return true}
@@ -1523,6 +1523,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+{id:'contactfuse15',date:'Dec 22, 2026',t:'Contact enemy attack fuse lengthened',d:'Regular contact enemies now wind up for 15 ticks (~250 ms at 60 fps) before the strike lands, up from 8. Visible wind-up and strike stay locked to the fuse; dodge out or parry during the wind-up still works. Parry stun, boss/special telegraphs, hitboxes, speeds, sprites, and saves are unchanged.'},
 {id:'enemyturnfacingfix',date:'Dec 22, 2026',t:'Enemy turnaround facing flips promptly',d:'Goblin-family drawn facing no longer moonwalks for 3 ticks on a real turnaround — a pending face that holds for 1 tick now commits (patrol, chase, ledge/wall). A flip that reverses within that window still stalls on the old face so pinned/pushed Imp and Kobold stay steady. Knockback and telegraph/attack facing unchanged. Draw-only; hitboxes, AI, speeds, damage, timing, and saves unchanged.'},
 {id:'batcontrastswoop',date:'Dec 21, 2026',t:'Vampire Bat contrast rim & swoop pose',d:'Vampire Bat idle, hurt, and death sheets get the approved lighter #b05ae0 rim (4.68:1 contrast). New bat_swoop pose shows during the fly dive window only for e.s===\'bat\' (Winged Fiend, Crypt Wraith, and Wyvern untouched). Draw-only; hitboxes, AI, speeds, damage, timing, and saves unchanged.'},
 {id:'ratbatkoboldhd',date:'Dec 21, 2026',t:'Hellhound, Vampire Bat & Kobold hurt/death sheets',d:'Hellhound hurt/death, Vampire Bat hurt/death, and Kobold hurt use the approved batch-2 sheets: Hellhound keeps live death_0 and belly-up death_2 with redrawn hurt and mid-tumble death_1; Vampire Bat keeps live grounded death_2 with redrawn hurt, death_0, and centered V-plummet death_1; Kobold gets redrawn hurt_0/hurt_1 while all three live kobold_death frames stay unchanged. EA_SWAP still copies metadata from idle; canvas, offsets, anchors, hitboxes, timing, and saves are unchanged.'},
@@ -2754,7 +2755,7 @@ const EANIM=(function(){
   if(act){const key=st+'|'+(e.mvc||'');if(e._ak!==key){e._ak=key;e._tm=Math.max(1,e.tele||0);e._at=null}
    if(e.tele>0){ph='wind';k=1-e.tele/e._tm}else{if(e._at==null)e._at=tick;const d=tick-e._at;ph=d<10?'atk':'hold';k=Math.min(1,d/10)}e._wasA=1}
   else{if(e._wasA){e._wasA=0;e._rt=tick;e._ak=null}if(e._rt!=null&&tick-e._rt<16){ph='rec';k=(tick-e._rt)/16}
-   else if(P&&!e.boss&&!e.minboss&&!e.hidden){ // contact enemies: visual wind/strike locked to MELEE_WIND fuse (damage timing unchanged)
+   else if(P&&!e.boss&&!e.minboss&&!e.hidden){ // contact enemies: visual wind/strike locked to MELEE_WIND fuse
     kind=KIND[e.s]||'swing';
     if(e.wind>0){ph='wind';k=1-e.wind/Math.max(1,MELEE_WIND)}
     else if(e._hitVis!=null&&tick-e._hitVis<8){const d=tick-e._hitVis;if(d<3){ph='atk';k=d/3}else{ph='rec';k=(d-3)/5}}}}
