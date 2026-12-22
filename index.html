@@ -48,7 +48,7 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');let VW,VH,Z,TS;
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;Z=Math.max(2,Math.floor(VH/(8*17)));TS=8*Z;cx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);resize();
 const R=n=>Math.floor(Math.random()*n),$=id=>document.getElementById(id);
-const BUILD='2026-12-21-bat-contrast-swoop';
+const BUILD='2026-12-22-enemy-turn-facing-fix';
 // ---------- CLOUD / ACCOUNT CONFIG (Supabase Auth + optional cloud saves). Empty = disabled: no CDN, no network, Account hidden. ----------
 // Chris creates the saves table once (RLS: auth.uid() = user_id for all):
 //   create table public.saves (
@@ -1523,6 +1523,7 @@ function mainMenu(){mode='title';applyBright(false);setMusic('menu');const sv=!r
   ...(HUBON&&!runActive()?[{t:'Return to Ashenmere',f:enterHub}]:[]),{t:'Settings',f:()=>settings('controls',mainMenu)},{t:notesLabel(),f:()=>whatsNew(mainMenu)},{t:'Bug report',f:()=>bugReport(mainMenu)},{t:'Journal',f:()=>journal(mainMenu)},{t:'Records',f:()=>statsScreen(mainMenu)},{t:'Chronicle',f:()=>playIntro(mainMenu)}],{menu:1});hud()}
 // Patch notes live here. Put the newest entry first. Nothing is fetched.
 const PATCHES=[
+{id:'enemyturnfacingfix',date:'Dec 22, 2026',t:'Enemy turnaround facing flips promptly',d:'Goblin-family drawn facing no longer moonwalks for 3 ticks on a real turnaround — a pending face that holds for 1 tick now commits (patrol, chase, ledge/wall). A flip that reverses within that window still stalls on the old face so pinned/pushed Imp and Kobold stay steady. Knockback and telegraph/attack facing unchanged. Draw-only; hitboxes, AI, speeds, damage, timing, and saves unchanged.'},
 {id:'batcontrastswoop',date:'Dec 21, 2026',t:'Vampire Bat contrast rim & swoop pose',d:'Vampire Bat idle, hurt, and death sheets get the approved lighter #b05ae0 rim (4.68:1 contrast). New bat_swoop pose shows during the fly dive window only for e.s===\'bat\' (Winged Fiend, Crypt Wraith, and Wyvern untouched). Draw-only; hitboxes, AI, speeds, damage, timing, and saves unchanged.'},
 {id:'ratbatkoboldhd',date:'Dec 21, 2026',t:'Hellhound, Vampire Bat & Kobold hurt/death sheets',d:'Hellhound hurt/death, Vampire Bat hurt/death, and Kobold hurt use the approved batch-2 sheets: Hellhound keeps live death_0 and belly-up death_2 with redrawn hurt and mid-tumble death_1; Vampire Bat keeps live grounded death_2 with redrawn hurt, death_0, and centered V-plummet death_1; Kobold gets redrawn hurt_0/hurt_1 while all three live kobold_death frames stay unchanged. EA_SWAP still copies metadata from idle; canvas, offsets, anchors, hitboxes, timing, and saves are unchanged.'},
 {id:'goblinskelhd',date:'Dec 21, 2026',t:'Goblin & Skeleton hurt/death sheets',d:'Hellspawn Imp death and Undead Knight hurt/death use the approved batch-1 sheets: Imp death keeps live death_0 with redrawn death_1 and a 1 px lifted death_2; Undead Knight gets redrawn hurt_0/hurt_1 and redrawn death_0 with live death_1/death_2. Goblin hurt stays on the live PR #91 frames. Elite Imp death rebuilds from the new Imp death via EA_ELITE. EA_SWAP still copies metadata from idle; canvas, offsets, anchors, hitboxes, timing, and saves are unchanged.'},
@@ -4729,12 +4730,12 @@ function stepWalkDist(e){
  const stop=Math.abs(e.vx||0)<0.05;
  // L2: hold e.wd across the hurt flash so walk does not jump back to frame 0
  if(hurt){e.wPrev=e.x;e._wFace=face;e._wFacePend=null;return}
- // L4: facing flip that reverses within 2 ticks = stall (keep prior face, idle — no W0). Hold >2 ticks = real turn.
+ // L4: facing flip that reverses within 1 tick = stall (keep prior face, idle — no W0). Hold into the next tick = real turn.
  if(e._wFacePend!=null){
   if((e.hop|0)>0||(e.kb|0)>0||(e.stunT|0)>0||e.hidden||(e.tele|0)>0||(e.st&&e.st!=='idle')||e.rsp){
    e._wFacePend=null;e.wd=0;e.wPrev=e.x;e._wFace=face;return}
   if(!face||face===e._wFace){e._wFacePend=null;e.wd=0;e.wPrev=e.x;e._wdMovedT=tick-4;return}
-  if((tick-e._wFacePendT)>2){e._wFace=e._wFacePend;e._wFacePend=null;e.wd=0;e.wPrev=e.x;return}
+  if((tick-e._wFacePendT)>0){e._wFace=e._wFacePend;e._wFacePend=null;e.wd=0;e.wPrev=e.x;return}
   e.wd=0;e.wPrev=e.x;e._wdMovedT=tick-4;return}
  if(e._wFace!=null&&face&&e._wFace!==face){e._wFacePend=face;e._wFacePendT=tick;e.wd=0;e.wPrev=e.x;e._wdMovedT=tick-4;return}
  if(stop||!e.ground||(e.hop|0)>0||(e.kb|0)>0||(e.stunT|0)>0||e.hidden||(e.tele|0)>0||(e.st&&e.st!=='idle')||e.rsp){
